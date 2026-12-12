@@ -1,6 +1,10 @@
 {
   "gates": [
-    { "name": "test", "cmd": "echo 'TODO: define un comando de tests' && false", "blocking": true },
+    { "name": "typecheck", "cmd": "corepack pnpm typecheck", "blocking": true },
+    { "name": "lint", "cmd": "corepack pnpm lint", "blocking": true },
+    { "name": "test", "cmd": "corepack pnpm test", "blocking": true },
+    { "name": "test:rules", "cmd": "corepack pnpm test:rules", "blocking": true },
+    { "name": "build", "cmd": "corepack pnpm build", "blocking": true },
     { "name": "diff-scope", "blocking": true }
   ]
 }

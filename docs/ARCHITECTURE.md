@@ -4,33 +4,32 @@
 
 ## Visión general
 
-Producto/proyecto:
+Producto/proyecto: Cadence, app de reloj (Wear OS) y PWA companion que estiman la capacidad cognitiva del estudiante (HRV, pulso, sueño, movimiento) y reorganizan los bloques de estudio.
 
-Usuarios principales:
+Usuarios principales: estudiantes universitarios o de secundaria que organizan su estudio.
 
-Objetivo no negociable:
+Objetivo no negociable: no es un dispositivo médico ni diagnostica; funciona sin hardware físico mediante un simulador biométrico determinista; una única acción principal por vista en el reloj.
 
 ## Componentes
 
-- (rellenar) Componente:
-  - Responsabilidad:
-  - Entradas/salidas:
-  - Dueño/riesgo:
+- `apps/wear`: app Wear OS (Kotlin + Compose for Wear OS), proyecto Gradle con módulo `:wear`. Espejo manual de los modelos en `model/Models.kt`.
+- `apps/web`: PWA Next.js (App Router), instalable (manifest + service worker mínimo).
+- `packages/shared`: esquemas Zod (`Task`, `StudySession`, `BiometricReading`), JSON Schema generado en `schema/`, helper de entorno.
+- `firebase`: `firestore.rules`, índices y tests de reglas con el emulador.
 
 ## Flujo de datos
 
-1. (rellenar)
+1. Reloj y PWA leen y escriben `users/{uid}/tasks|sessions|readings` en Firestore; la sincronización en tiempo real usa listeners (CAD-004).
 
 ## Integraciones externas
 
-- (rellenar) Servicio/API:
-  - Contrato:
-  - Credenciales/config:
-  - Entorno local/CI:
+- Firebase (Auth + Firestore): reglas por `uid`; entorno local con el emulador de Firestore (`demo-cadence`). Variables en `.env.example`.
+- LLM (CAD-003): clave `LLM_API_KEY`, solo servidor.
 
 ## Restricciones conocidas
 
-- (rellenar) Rendimiento, seguridad, compatibilidad, despliegue, coste, etc.
+- Datos biométricos con consentimiento explícito y minimización. Ventana del hackathon: 10–17 de diciembre de 2026.
+- Cambios al esquema compartido deben ser aditivos (campos opcionales).
 
 ## Decisiones abiertas
 

@@ -1,0 +1,22 @@
+{
+  "name": "cadence",
+  "private": true,
+  "packageManager": "pnpm@12.9.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint .",
+    "test": "pnpm -r test",
+    "test:rules": "pnpm --filter @cadence/firebase test:rules",
+    "build": "pnpm -r build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9",
+    "eslint": "^9",
+    "globals": "^17.15.0",
+    "typescript": "^5",
+    "typescript-eslint": "^8"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "@cadence/firebase",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test:rules": "node scripts/check-java.mjs && firebase emulators:exec --only firestore --project demo-cadence \"vitest run\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4",
+    "@types/node": "^22",
+    "firebase": "^11",
+    "firebase-tools": "^14",
+    "vitest": "^3"
+  }
+}

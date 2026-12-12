@@ -7,31 +7,31 @@
 
 ## Estilo de código
 
-Lenguaje/framework principal:
+Lenguaje/framework principal: TypeScript (Next.js, Zod) y Kotlin (Compose for Wear OS).
 
-Gestor de paquetes:
+Gestor de paquetes: pnpm vía corepack (versión en `packageManager`), Node 22.
 
 Comandos locales:
 
-- Instalar:
-- Lint:
-- Typecheck/build:
-- Test:
-- Dev server:
+- Instalar: `corepack pnpm install --frozen-lockfile`
+- Lint: `corepack pnpm lint`
+- Typecheck/build: `corepack pnpm typecheck` / `corepack pnpm build`
+- Test: `corepack pnpm test` (unitarios) y `corepack pnpm test:rules` (emulador de Firestore, requiere Java)
+- Dev server: `corepack pnpm --filter @cadence/web dev`
 
 Estructura relevante:
 
-- (rellenar) Carpeta:
-  - Propósito:
+- `apps/wear`, `apps/web`, `packages/shared`, `firebase` (ver `README.md`).
 
 Reglas de diseño/API:
 
-- (rellenar)
+- El esquema Zod de `packages/shared` es la fuente de verdad; Kotlin se actualiza a mano y el test de contrato lo vigila.
+- Fechas como ISO-8601 UTC en los modelos compartidos.
 
 Reglas de tests:
 
-- (rellenar)
+- Vitest en TS; cada criterio de aceptación tiene un test. `pnpm test` no usa red ni emulador.
 
 Reglas de despliegue:
 
-- (rellenar)
+- El CI de GitHub (`.github/workflows/ci.yml`) ejecuta los mismos comandos que los gates. Aún no hay despliegue.
