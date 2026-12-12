@@ -86,7 +86,7 @@
       "sprint": 1,
       "title": "Motor del Índice de Capacidad Cognitiva (CCI) y planificador",
       "description": "Algoritmo determinista que calcula el CCI (0–100) a partir de HRV, pulso en reposo, horas de sueño y tiempo sedentario, y reordena la cola de tareas",
-      "status": "review_pending",
+      "status": "done",
       "sdd": true,
       "priority": "must",
       "depends_on": [
