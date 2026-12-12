@@ -37,7 +37,7 @@
       "sprint": 0,
       "title": "Fundación técnica, monorepo y esquema base",
       "description": "Configurar estructura del repositorio (apps/wear, apps/web, packages/shared), variables de entorno, linting, typecheck y tablas iniciales",
-      "status": "review_pending",
+      "status": "done",
       "sdd": true,
       "priority": "must",
       "depends_on": [],
