@@ -1,6 +1,7 @@
 # docs/ — Memoria durable del proyecto
 
 - [Descripción de Cadence](PRODUCTO.md) — app de Wear OS, PWA y estado del prototipo.
+- Diseños de pantallas de la PWA y Wear OS ([HTML](diseno/pantallas-pwa-wearos.html), [PNG](diseno/pantallas-pwa-wearos.png)).
 - `ARCHITECTURE.md` — visión general, componentes, flujo de datos.
 - `DECISIONS.md` — registro de decisiones (ADR). El harness añade entradas al tomar decisiones relevantes.
 - `CONVENTIONS.md` — convenciones de código, naming, ramas.

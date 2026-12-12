@@ -8,3 +8,5 @@
 - `tasks.md` — el desglose: checklist que el agente marca al implementar.
 
 Los genera `spec.mjs approve`.
+
+Cuando una feature afecte a pantallas de la PWA o de Wear OS, indica en su `design.md` qué pantallas de las [maquetas de Cadence](../docs/diseno/) sirven de referencia para la implementación, siguiendo las [convenciones de interfaz](../docs/CONVENTIONS.md#implementación-de-pantallas).

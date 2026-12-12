@@ -28,6 +28,10 @@ Reglas de diseño/API:
 - El esquema Zod de `packages/shared` es la fuente de verdad; Kotlin se actualiza a mano y el test de contrato lo vigila.
 - Fechas como ISO-8601 UTC en los modelos compartidos.
 
+## Implementación de pantallas
+
+Al implementar o modificar pantallas de la PWA (`apps/web`) o de Wear OS (`apps/wear`), consulta el diseño correspondiente en [`docs/diseno/`](diseno/) para orientar la composición, la jerarquía visual y los componentes. El comportamiento y los estados de la pantalla se rigen por el spec aprobado de la feature.
+
 Reglas de tests:
 
 - Vitest en TS; cada criterio de aceptación tiene un test. `pnpm test` no usa red ni emulador.

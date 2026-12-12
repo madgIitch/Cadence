@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Cadence — pantallas PWA y Wear OS</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#E9E9E3}
+.canvas{position:relative;width:1960px;height:1924px;font-family:Inter,system-ui,sans-serif}
+.board{position:absolute;margin:0}
+.board figcaption{font:500 14px Inter,system-ui,sans-serif;color:#5B6070;margin:0 0 10px 4px}
+.frame{overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.08),0 12px 32px rgba(0,0,0,.10)}
+.note{position:absolute;margin:0;font:700 40px 'Space Grotesk',sans-serif;letter-spacing:-.02em;color:#15171C}
+.doc-title{position:absolute;left:80px;top:40px;margin:0;font:600 22px 'Space Grotesk',sans-serif;color:#5B6070}
+</style></head>
+<body><div class="canvas">
+<h1 class="doc-title">Cadence — pantallas PWA y Wear OS</h1>
+<h2 class="note" style="left:80px;top:110px;max-width:1800px">PWA · organizar el estudio</h2>
+<h2 class="note" style="left:80px;top:1374px;max-width:1680px">Wear OS · seguir el bloque</h2>
+<style>#Main a{color:#2F55D4;text-decoration:none}</style>
+<figure class="board" id="Main" style="left:80px;top:220px;width:390px">
+<figcaption>PWA · Plan de hoy</figcaption>
+<div class="frame" style="width:390px;height:844px;border-radius:24px">
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F5F0; font-family: Inter, system-ui, sans-serif; color: #15171C; display: flex; flex-direction: column; overflow: hidden">
+  <header style="padding: 20px 20px 12px; display: flex; align-items: center; justify-content: space-between">
+    <div style="display: flex; align-items: center; gap: 10px">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#15171C"></rect><path d="M7 15h3l2-5 4 9 2-4h3" fill="none" stroke="#F5F5F0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: -0.02em">Cadence</span>
+    </div>
+    <span style="font-size: 13px; color: #5B6070">Sáb 12 dic</span>
+  </header>
+
+  <section style="margin: 4px 20px 0; background: #15171C; color: #F5F5F0; border-radius: 20px; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <span style="font-size: 13px; color: #C9CCD6">Energía para estudiar</span>
+      <span style="font-size: 11px; color: #15171C; background: #C9CCD6; border-radius: 999px; padding: 3px 8px; font-weight: 600">Valor fijo · prototipo</span>
+    </div>
+    <div style="display: flex; align-items: baseline; gap: 8px">
+      <span style="font-family: 'Space Grotesk', sans-serif; font-size: 44px; font-weight: 600; line-height: 1">62</span>
+      <span style="font-size: 14px; color: #C9CCD6">/ 100 · buena para un bloque medio</span>
+    </div>
+    <div style="height: 6px; border-radius: 3px; background: #343844"><div style="width: 62%; height: 6px; border-radius: 3px; background: #7FA0FF"></div></div>
+  </section>
+
+  <div style="padding: 20px 20px 8px; display: flex; justify-content: space-between; align-items: baseline">
+    <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Pendientes</h1>
+    <span style="font-size: 13px; color: #5B6070">Por carga y urgencia</span>
+  </div>
+
+  <div style="flex: 1; overflow: auto; padding: 0 20px 16px; display: flex; flex-direction: column; gap: 10px">
+    <a href="#PWA-Tarea" style="display: flex; flex-direction: column; gap: 8px; background: #FFFFFF; border-radius: 16px; padding: 14px 16px; color: #15171C; border: 1.5px solid #2F55D4">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span style="font-size: 12px; font-weight: 600; color: #2F55D4">Siguiente · Matemáticas II</span>
+        <span style="font-size: 11px; font-weight: 600; color: #9A4508; background: #FDEBDD; border-radius: 999px; padding: 3px 8px">Urgente</span>
+      </div>
+      <span style="font-size: 16px; font-weight: 600">Integrales por partes, ej. 4–12</span>
+      <span style="font-size: 13px; color: #5B6070">Dificultad 8 · 50 min · entrega lun 14</span>
+    </a>
+    <a href="#PWA-Tarea" style="display: flex; flex-direction: column; gap: 8px; background: #FFFFFF; border-radius: 16px; padding: 14px 16px; color: #15171C">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span style="font-size: 12px; font-weight: 600; color: #5B6070">Física</span>
+        <span style="font-size: 11px; font-weight: 600; color: #9A4508; background: #FDEBDD; border-radius: 999px; padding: 3px 8px">Urgente</span>
+      </div>
+      <span style="font-size: 16px; font-weight: 600">Informe de la práctica del péndulo</span>
+      <span style="font-size: 13px; color: #5B6070">Dificultad 6 · 40 min · entrega mar 15</span>
+    </a>
+    <a href="#PWA-Tarea" style="display: flex; flex-direction: column; gap: 8px; background: #FFFFFF; border-radius: 16px; padding: 14px 16px; color: #15171C">
+      <span style="font-size: 12px; font-weight: 600; color: #5B6070">Química</span>
+      <span style="font-size: 16px; font-weight: 600">Repasar formulación inorgánica</span>
+      <span style="font-size: 13px; color: #5B6070">Dificultad 5 · 25 min · entrega mié 16</span>
+    </a>
+    <a href="#PWA-Tarea" style="display: flex; flex-direction: column; gap: 8px; background: #FFFFFF; border-radius: 16px; padding: 14px 16px; color: #15171C">
+      <span style="font-size: 12px; font-weight: 600; color: #5B6070">Historia</span>
+      <span style="font-size: 16px; font-weight: 600">Resumen del tema 7</span>
+      <span style="font-size: 13px; color: #5B6070">Dificultad 4 · 30 min · entrega jue 17</span>
+    </a>
+    <a href="#PWA-Tarea" style="display: flex; flex-direction: column; gap: 8px; background: #FFFFFF; border-radius: 16px; padding: 14px 16px; color: #15171C">
+      <span style="font-size: 12px; font-weight: 600; color: #5B6070">Inglés</span>
+      <span style="font-size: 16px; font-weight: 600">Vocabulario de la unidad 5</span>
+      <span style="font-size: 13px; color: #5B6070">Dificultad 2 · 15 min · entrega vie 18</span>
+    </a>
+  </div>
+
+  <div style="padding: 0 20px 12px; display: flex; gap: 10px">
+    <a href="#PWA-Importar" style="flex: 1; height: 48px; border-radius: 14px; background: #2F55D4; color: #FFFFFF; font-weight: 600; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="4" width="12" height="16" rx="2"></rect><path d="M9 9h6M9 13h6M9 17h3"></path></svg>
+      Pegar temario
+    </a>
+    <a href="#PWA-Tarea" aria-label="Nueva tarea a mano" style="width: 48px; height: 48px; border-radius: 14px; background: #FFFFFF; color: #15171C; display: flex; align-items: center; justify-content: center; border: 1px solid #DCDDD6">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+    </a>
+  </div>
+
+  <nav style="height: 68px; background: #FFFFFF; border-top: 1px solid #E4E5DE; display: flex; justify-content: space-around; align-items: center; font-size: 11px; font-weight: 500">
+    <a href="#Main" style="display: flex; flex-direction: column; align-items: center; gap: 4px; color: #2F55D4; min-width: 64px; padding: 6px 0">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h6"></path></svg>Plan</a>
+    <a href="#PWA-Importar" style="display: flex; flex-direction: column; align-items: center; gap: 4px; color: #5B6070; min-width: 64px; padding: 6px 0">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="4" width="12" height="16" rx="2"></rect><path d="M9 9h6M9 13h6"></path></svg>Importar</a>
+    <a href="#PWA-Simulador" style="display: flex; flex-direction: column; align-items: center; gap: 4px; color: #5B6070; min-width: 64px; padding: 6px 0">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="5" width="10" height="14" rx="4"></rect><path d="M9 2h6M9 22h6M10 12h1l1-2 1 4 1-2h1"></path></svg>Simulador</a>
+  </nav>
+</div>
+</div>
+</figure>
+<style>#PWA-Importar a{color:#2F55D4;text-decoration:none}</style>
+<figure class="board" id="PWA-Importar" style="left:550px;top:220px;width:390px">
+<figcaption>PWA · Pegar temario</figcaption>
+<div class="frame" style="width:390px;height:844px;border-radius:24px">
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F5F0; font-family: Inter, system-ui, sans-serif; color: #15171C; display: flex; flex-direction: column; overflow: hidden">
+  <header style="padding: 16px 12px 8px; display: flex; align-items: center; gap: 4px">
+    <a href="#Main" aria-label="Volver al plan" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #15171C">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Pegar temario</h1>
+  </header>
+
+  <div style="padding: 0 20px; display: flex; flex-direction: column; gap: 8px">
+    <label for="temario" style="font-size: 13px; color: #5B6070">Temario, deberes o apuntes</label>
+    <textarea id="temario" style="height: 132px; box-sizing: border-box; resize: none; border: 1px solid #DCDDD6; border-radius: 14px; padding: 12px 14px; font: 14px/1.5 Inter, sans-serif; color: #15171C; background: #FFFFFF">Mates: integrales por partes, ejercicios 4–12 para el lunes. Examen de Física el viernes, repasar dinámica. Leer capítulo 3 de Historia. Hacer esquema del tema 7.</textarea>
+    <button style="height: 44px; border: 0; border-radius: 12px; background: #15171C; color: #F5F5F0; font: 600 14px Inter, sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 4v16M18 4v16M6 12h12"></path></svg>
+      Dividir en tareas
+    </button>
+  </div>
+
+  <div style="padding: 20px 20px 8px; display: flex; justify-content: space-between; align-items: baseline">
+    <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 600">Propuesta · 4 tareas</h2>
+    <span style="font-size: 12px; color: #5B6070">Revisa antes de guardar</span>
+  </div>
+
+  <div style="flex: 1; overflow: auto; padding: 0 20px 12px; display: flex; flex-direction: column; gap: 8px">
+    <div style="background: #FFFFFF; border-radius: 14px; padding: 12px 14px; display: flex; gap: 12px; align-items: flex-start">
+      <input type="checkbox" checked aria-label="Incluir tarea" style="width: 20px; height: 20px; margin: 2px 0 0; accent-color: #2F55D4">
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 15px; font-weight: 600">Integrales por partes, ej. 4–12</span>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap; font-size: 12px">
+          <span style="background: #E8EDFC; color: #1F3DA8; border-radius: 6px; padding: 2px 7px">Matemáticas</span>
+          <span style="background: #F0F0EA; color: #3D414C; border-radius: 6px; padding: 2px 7px">Dif. 7 · «integrales»</span>
+          <span style="background: #F0F0EA; color: #3D414C; border-radius: 6px; padding: 2px 7px">Lun 14</span>
+        </div>
+      </div>
+      <a href="#PWA-Tarea" style="font-size: 13px; font-weight: 600; padding: 2px 0">Editar</a>
+    </div>
+    <div style="background: #FFFFFF; border-radius: 14px; padding: 12px 14px; display: flex; gap: 12px; align-items: flex-start">
+      <input type="checkbox" checked aria-label="Incluir tarea" style="width: 20px; height: 20px; margin: 2px 0 0; accent-color: #2F55D4">
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 15px; font-weight: 600">Repasar dinámica para el examen</span>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap; font-size: 12px">
+          <span style="background: #E8EDFC; color: #1F3DA8; border-radius: 6px; padding: 2px 7px">Física</span>
+          <span style="background: #F0F0EA; color: #3D414C; border-radius: 6px; padding: 2px 7px">Dif. 8 · «examen»</span>
+          <span style="background: #FDEBDD; color: #9A4508; border-radius: 6px; padding: 2px 7px">Urgente</span>
+        </div>
+      </div>
+      <a href="#PWA-Tarea" style="font-size: 13px; font-weight: 600; padding: 2px 0">Editar</a>
+    </div>
+    <div style="background: #FFFFFF; border-radius: 14px; padding: 12px 14px; display: flex; gap: 12px; align-items: flex-start">
+      <input type="checkbox" checked aria-label="Incluir tarea" style="width: 20px; height: 20px; margin: 2px 0 0; accent-color: #2F55D4">
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 15px; font-weight: 600">Leer capítulo 3</span>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap; font-size: 12px">
+          <span style="background: #E8EDFC; color: #1F3DA8; border-radius: 6px; padding: 2px 7px">Historia</span>
+          <span style="background: #F0F0EA; color: #3D414C; border-radius: 6px; padding: 2px 7px">Dif. 3 · «leer»</span>
+        </div>
+      </div>
+      <a href="#PWA-Tarea" style="font-size: 13px; font-weight: 600; padding: 2px 0">Editar</a>
+    </div>
+    <div style="background: #FFFFFF; border-radius: 14px; padding: 12px 14px; display: flex; gap: 12px; align-items: flex-start">
+      <input type="checkbox" aria-label="Incluir tarea" style="width: 20px; height: 20px; margin: 2px 0 0; accent-color: #2F55D4">
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 15px; font-weight: 600">Esquema del tema 7</span>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap; font-size: 12px">
+          <span style="background: #F0F0EA; color: #3D414C; border-radius: 6px; padding: 2px 7px">Sin asignatura</span>
+          <span style="background: #F0F0EA; color: #3D414C; border-radius: 6px; padding: 2px 7px">Dif. 4 · «esquema»</span>
+        </div>
+      </div>
+      <a href="#PWA-Tarea" style="font-size: 13px; font-weight: 600; padding: 2px 0">Editar</a>
+    </div>
+  </div>
+
+  <div style="padding: 12px 20px 24px; background: #F5F5F0; border-top: 1px solid #E4E5DE">
+    <a href="#Main" style="height: 48px; border-radius: 14px; background: #2F55D4; color: #FFFFFF; font-weight: 600; font-size: 15px; display: flex; align-items: center; justify-content: center">Guardar 3 tareas en el plan</a>
+  </div>
+</div>
+</div>
+</figure>
+<style>#PWA-Tarea a{color:#2F55D4;text-decoration:none}</style>
+<figure class="board" id="PWA-Tarea" style="left:1020px;top:220px;width:390px">
+<figcaption>PWA · Editar tarea</figcaption>
+<div class="frame" style="width:390px;height:844px;border-radius:24px">
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F5F0; font-family: Inter, system-ui, sans-serif; color: #15171C; display: flex; flex-direction: column; overflow: hidden">
+  <header style="padding: 16px 12px 8px; display: flex; align-items: center; gap: 4px">
+    <a href="#Main" aria-label="Volver al plan" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #15171C">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Editar tarea</h1>
+  </header>
+
+  <div style="flex: 1; overflow: auto; padding: 4px 20px 16px; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label for="titulo" style="font-size: 13px; color: #5B6070">Tarea</label>
+      <input id="titulo" value="Integrales por partes, ej. 4–12" style="height: 48px; box-sizing: border-box; border: 1px solid #DCDDD6; border-radius: 12px; padding: 0 14px; font: 500 15px Inter, sans-serif; color: #15171C; background: #FFFFFF">
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label for="asig" style="font-size: 13px; color: #5B6070">Asignatura</label>
+      <select id="asig" style="height: 48px; box-sizing: border-box; border: 1px solid #DCDDD6; border-radius: 12px; padding: 0 12px; font: 500 15px Inter, sans-serif; color: #15171C; background: #FFFFFF">
+        <option>Matemáticas II</option><option>Física</option><option>Química</option><option>Historia</option><option>Inglés</option>
+      </select>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <span style="font-size: 13px; color: #5B6070">Dificultad</span>
+        <span style="font-size: 13px; font-weight: 600">8 · Exigente</span>
+      </div>
+      <div role="group" aria-label="Dificultad del 1 al 10" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+
+          <button onClick="() => this.setState({ diff: n })" aria-pressed="false" style="height:44px;border-radius:10px;font:600 15px Inter,sans-serif;cursor:pointer;background:#FFFFFF;color:#15171C;border:1px solid #DCDDD6">1</button>
+
+          <button onClick="() => this.setState({ diff: n })" aria-pressed="false" style="height:44px;border-radius:10px;font:600 15px Inter,sans-serif;cursor:pointer;background:#FFFFFF;color:#15171C;border:1px solid #DCDDD6">2</button>
+
+          <button onClick="() => this.setState({ diff: n })" aria-pressed="false" style="height:44px;border-radius:10px;font:600 15px Inter,sans-serif;cursor:pointer;background:#FFFFFF;color:#15171C;border:1px solid #DCDDD6">3</button>
+
+          <button onClick="() => this.setState({ diff: n })" aria-pressed="false" style="height:44px;border-radius:10px;font:600 15px Inter,sans-serif;cursor:pointer;background:#FFFFFF;color:#15171C;border:1px solid #DCDDD6">4</button>
+
+          <button onClick="() => this.setState({ diff: n })" aria-pressed="false" style="height:44px;border-radius:10px;font:600 15px Inter,sans-serif;cursor:pointer;background:#FFFFFF;color:#15171C;border:1px solid #DCDDD6">5</button>
+
+          <button onClick="() => this.setState({ diff: n })" aria-pressed="false" style="height:44px;border-radius:10px;font:600 15px Inter,sans-serif;cursor:pointer;background:#FFFFFF;color:#15171C;border:1px solid #DCDDD6">6</button>
+
+          <button onClick="() => this.setState({ diff: n })" aria-pressed="false" style="height:44px;border-radius:10px;font:600 15px Inter,sans-serif;cursor:pointer;background:#FFFFFF;color:#15171C;border:1px solid #DCDDD6">7</button>
+
+          <button onClick="() => this.setState({ diff: n })" aria-pressed="true" style="height:44px;border-radius:10px;font:600 15px Inter,sans-serif;cursor:pointer;background:#2F55D4;color:#FFFFFF;border:1px solid #2F55D4">8</button>
+
+          <button onClick="() => this.setState({ diff: n })" aria-pressed="false" style="height:44px;border-radius:10px;font:600 15px Inter,sans-serif;cursor:pointer;background:#FFFFFF;color:#15171C;border:1px solid #DCDDD6">9</button>
+
+          <button onClick="() => this.setState({ diff: n })" aria-pressed="false" style="height:44px;border-radius:10px;font:600 15px Inter,sans-serif;cursor:pointer;background:#FFFFFF;color:#15171C;border:1px solid #DCDDD6">10</button>
+
+      </div>
+      <span style="font-size: 12px; color: #5B6070">Propuesta por palabras clave: «integrales»</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="dur" style="font-size: 13px; color: #5B6070">Duración (min)</label>
+        <input id="dur" type="number" value="50" step="5" style="height: 48px; box-sizing: border-box; border: 1px solid #DCDDD6; border-radius: 12px; padding: 0 14px; font: 500 15px Inter, sans-serif; color: #15171C; background: #FFFFFF">
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="fecha" style="font-size: 13px; color: #5B6070">Entrega</label>
+        <input id="fecha" type="date" value="2026-12-14" style="height: 48px; box-sizing: border-box; border: 1px solid #DCDDD6; border-radius: 12px; padding: 0 12px; font: 500 15px Inter, sans-serif; color: #15171C; background: #FFFFFF">
+      </div>
+    </div>
+
+    <button aria-pressed="true" style="display: flex; align-items: center; justify-content: space-between; min-height: 56px; border: 1px solid #DCDDD6; border-radius: 12px; padding: 0 14px; background: #FFFFFF; font: inherit; color: #15171C; cursor: pointer; text-align: left">
+      <span style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 15px; font-weight: 600">Marcar como urgente</span>
+        <span style="font-size: 12px; color: #5B6070">Sube en el orden del plan</span>
+      </span>
+      <span style="width:48px;height:28px;border-radius:14px;padding:3px;box-sizing:border-box;display:flex;transition:background .15s;background:#C2580C;justify-content:flex-end"><span style="width:22px;height:22px;border-radius:11px;background:#FFFFFF"></span></span>
+    </button>
+  </div>
+
+  <div style="padding: 12px 20px 24px; border-top: 1px solid #E4E5DE; display: flex; gap: 10px">
+    <a href="#Main" style="height: 48px; padding: 0 18px; border-radius: 14px; background: #FFFFFF; border: 1px solid #DCDDD6; color: #A3261B; font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 8px">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 13h8l1-13M9 7V4h6v3"></path></svg>Borrar</a>
+    <a href="#Main" style="flex: 1; height: 48px; border-radius: 14px; background: #2F55D4; color: #FFFFFF; font-weight: 600; font-size: 15px; display: flex; align-items: center; justify-content: center">Guardar cambios</a>
+  </div>
+</div>
+</div>
+</figure>
+<style>#PWA-Simulador a{color:#2F55D4;text-decoration:none}</style>
+<figure class="board" id="PWA-Simulador" style="left:1490px;top:220px;width:390px">
+<figcaption>PWA · Simulador (fase 2)</figcaption>
+<div class="frame" style="width:390px;height:844px;border-radius:24px">
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F5F0; font-family: Inter, system-ui, sans-serif; color: #15171C; display: flex; flex-direction: column; overflow: hidden">
+  <header style="padding: 16px 12px 4px; display: flex; align-items: center; gap: 4px">
+    <a href="#Main" aria-label="Volver al plan" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #15171C">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Simulador</h1>
+    <span style="margin-left: auto; margin-right: 8px; font-size: 11px; font-weight: 600; color: #3D414C; background: #E4E5DE; border-radius: 999px; padding: 3px 8px">Fase 2</span>
+  </header>
+  <p style="margin: 0 20px 14px; font-size: 13px; line-height: 1.45; color: #5B6070">Prueba cómo cambia la recomendación del reloj sin sensores reales. Misma cuenta en ambos dispositivos.</p>
+
+  <div role="group" aria-label="Escenario" style="margin: 0 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; background: #E9E9E2; border-radius: 14px; padding: 4px">
+
+      <button onClick="() => this.setState({ s: i })" aria-pressed="true" style="min-height:44px;border:0;border-radius:10px;font:600 12px Inter,sans-serif;cursor:pointer;padding:4px 6px;background:#FFFFFF;color:#15171C;box-shadow:0 1px 2px rgba(0,0,0,.08)">Descansado</button>
+
+      <button onClick="() => this.setState({ s: i })" aria-pressed="false" style="min-height:44px;border:0;border-radius:10px;font:600 12px Inter,sans-serif;cursor:pointer;padding:4px 6px;background:transparent;color:#3D414C">Normal</button>
+
+      <button onClick="() => this.setState({ s: i })" aria-pressed="false" style="min-height:44px;border:0;border-radius:10px;font:600 12px Inter,sans-serif;cursor:pointer;padding:4px 6px;background:transparent;color:#3D414C">Noche sin dormir</button>
+
+  </div>
+
+  <div style="margin: 14px 20px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+    <div style="background: #FFFFFF; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 12px; color: #5B6070">Variabilidad cardíaca</span>
+      <span style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">68 <span style="font-size: 13px; font-weight: 500; color: #5B6070">ms</span></span>
+    </div>
+    <div style="background: #FFFFFF; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 12px; color: #5B6070">Pulso en reposo</span>
+      <span style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">58 <span style="font-size: 13px; font-weight: 500; color: #5B6070">lpm</span></span>
+    </div>
+    <div style="background: #FFFFFF; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 12px; color: #5B6070">Sueño</span>
+      <span style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">8,1 <span style="font-size: 13px; font-weight: 500; color: #5B6070">h</span></span>
+    </div>
+    <div style="background: #FFFFFF; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 12px; color: #5B6070">Movimiento</span>
+      <span style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">6.200 <span style="font-size: 13px; font-weight: 500; color: #5B6070">pasos</span></span>
+    </div>
+  </div>
+
+  <section style="margin: 14px 20px 0; background: #15171C; color: #F5F5F0; border-radius: 20px; padding: 18px; display: flex; gap: 16px; align-items: center">
+    <div style="width: 116px; height: 116px; flex: none; border-radius: 58px; background: #000000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 3px solid #343844">
+      <span style="font-size: 10px; color: #C9CCD6">CCI</span>
+      <span style="font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 600; line-height: 1; color: #7FA0FF">84</span>
+      <span style="font-size: 10px; color: #C9CCD6">Exigente</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+      <span style="font-size: 12px; color: #C9CCD6">El reloj recomendará</span>
+      <span style="font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600; line-height: 1.2">Bloque exigente</span>
+      <span style="font-size: 13px; line-height: 1.4; color: #C9CCD6">Integrales por partes · 50 min</span>
+    </div>
+  </section>
+
+  <p style="margin: 12px 20px 0; font-size: 12px; line-height: 1.45; color: #5B6070">Índice orientativo para planificar el estudio, sin finalidad diagnóstica.</p>
+
+  <div style="margin-top: auto; padding: 12px 20px 24px">
+    <a href="#Reloj-Inicio" style="height: 48px; border-radius: 14px; background: #2F55D4; color: #FFFFFF; font-weight: 600; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 0114-5M20 12a8 8 0 01-14 5M18 3v4h-4M6 21v-4h4"></path></svg>
+      Enviar al reloj</a>
+  </div>
+</div>
+</div>
+</figure>
+<style>#Reloj-Inicio a{color:#7FA0FF;text-decoration:none}</style>
+<figure class="board" id="Reloj-Inicio" style="left:80px;top:1484px;width:360px">
+<figcaption>Reloj · Siguiente bloque</figcaption>
+<div class="frame" style="width:360px;height:360px;border-radius:180px">
+<div style="width: 360px; height: 360px; position: relative; border-radius: 180px; overflow: hidden; background: #000000; font-family: Inter, system-ui, sans-serif; color: #F5F5F0">
+  <svg width="360" height="360" viewBox="0 0 360 360" aria-hidden="true" style="position: absolute; inset: 0">
+    <circle cx="180" cy="180" r="170" fill="none" stroke="#23262E" stroke-width="8"></circle>
+    <circle cx="180" cy="180" r="170" fill="none" stroke="#7FA0FF" stroke-width="8" stroke-linecap="round" stroke-dasharray="662 1068" transform="rotate(-90 180 180)"></circle>
+  </svg>
+  <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 0 56px">
+    <div style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #C9CCD6">
+      <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#7FA0FF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-5 4 10 2-5h6"></path></svg>
+      Energía 62
+    </div>
+    <span style="font-size: 12px; color: #9EA3B0; text-transform: uppercase; letter-spacing: 0.08em; margin-top: 4px">Siguiente bloque</span>
+    <span style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; line-height: 1.15">Integrales por partes</span>
+    <span style="font-size: 14px; color: #C9CCD6">Matemáticas II · 50 min</span>
+    <a href="#Reloj-Bloque" style="margin-top: 10px; height: 52px; width: 168px; border-radius: 26px; background: #7FA0FF; color: #0B0D12; font-weight: 600; font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M7 4.5v15l12-7.5z"></path></svg>
+      Iniciar
+    </a>
+  </div>
+</div>
+</div>
+</figure>
+<style>#Reloj-Bloque a{color:#7FA0FF;text-decoration:none}</style>
+<figure class="board" id="Reloj-Bloque" style="left:520px;top:1484px;width:360px">
+<figcaption>Reloj · Bloque en curso</figcaption>
+<div class="frame" style="width:360px;height:360px;border-radius:180px">
+<div style="width: 360px; height: 360px; position: relative; border-radius: 180px; overflow: hidden; background: #000000; font-family: Inter, system-ui, sans-serif; color: #F5F5F0">
+  <svg width="360" height="360" viewBox="0 0 360 360" aria-hidden="true" style="position: absolute; inset: 0">
+    <circle cx="180" cy="180" r="170" fill="none" stroke="#23262E" stroke-width="8"></circle>
+    <circle cx="180" cy="180" r="170" fill="none" stroke="#F5F5F0" stroke-width="8" stroke-linecap="round" stroke-dasharray="385 1068" transform="rotate(-90 180 180)"></circle>
+  </svg>
+  <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 0 56px">
+    <span style="font-size: 13px; color: #C9CCD6">Matemáticas II</span>
+    <span style="font-family: 'Space Grotesk', sans-serif; font-size: 64px; font-weight: 600; line-height: 1; letter-spacing: -0.02em">32:14</span>
+    <span style="font-size: 13px; color: #9EA3B0">quedan de 50 min</span>
+    <a href="#Reloj-Completado" style="margin-top: 16px; height: 52px; width: 168px; border-radius: 26px; background: #F5F5F0; color: #0B0D12; font-weight: 600; font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+      Completar
+    </a>
+  </div>
+</div>
+</div>
+</figure>
+<style>#Reloj-Completado a{color:#7FA0FF;text-decoration:none}</style>
+<figure class="board" id="Reloj-Completado" style="left:960px;top:1484px;width:360px">
+<figcaption>Reloj · Bloque completado</figcaption>
+<div class="frame" style="width:360px;height:360px;border-radius:180px">
+<div style="width: 360px; height: 360px; position: relative; border-radius: 180px; overflow: hidden; background: #000000; font-family: Inter, system-ui, sans-serif; color: #F5F5F0">
+  <svg width="360" height="360" viewBox="0 0 360 360" aria-hidden="true" style="position: absolute; inset: 0">
+    <circle cx="180" cy="180" r="170" fill="none" stroke="#7FA0FF" stroke-width="8"></circle>
+  </svg>
+  <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 0 60px">
+    <div style="width: 56px; height: 56px; border-radius: 28px; background: #1B2340; display: flex; align-items: center; justify-content: center">
+      <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#7FA0FF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+    </div>
+    <span style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; line-height: 1.15; margin-top: 4px">Bloque completado</span>
+    <span style="font-size: 14px; color: #C9CCD6">Integrales · 50 min</span>
+    <span style="font-size: 13px; color: #9EA3B0">Después: Informe del péndulo</span>
+    <a href="#Reloj-Inicio" style="margin-top: 8px; height: 52px; width: 168px; border-radius: 26px; background: #7FA0FF; color: #0B0D12; font-weight: 600; font-size: 16px; display: flex; align-items: center; justify-content: center">Siguiente</a>
+  </div>
+</div>
+</div>
+</figure>
+<style>#Reloj-Pausa a{color:inherit;text-decoration:none}</style>
+<figure class="board" id="Reloj-Pausa" style="left:1400px;top:1484px;width:360px">
+<figcaption>Reloj · Energía baja</figcaption>
+<div class="frame" style="width:360px;height:360px;border-radius:180px">
+<div style="width: 360px; height: 360px; position: relative; border-radius: 180px; overflow: hidden; background: #000000; font-family: Inter, system-ui, sans-serif; color: #F5F5F0">
+  <svg width="360" height="360" viewBox="0 0 360 360" aria-hidden="true" style="position: absolute; inset: 0">
+    <circle cx="180" cy="180" r="170" fill="none" stroke="#23262E" stroke-width="8"></circle>
+    <circle cx="180" cy="180" r="170" fill="none" stroke="#F2A65A" stroke-width="8" stroke-linecap="round" stroke-dasharray="288 1068" transform="rotate(-90 180 180)"></circle>
+  </svg>
+  <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 0 56px">
+    <div style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #F2A65A">
+      <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-5 4 10 2-5h6"></path></svg>
+      Energía 27
+    </div>
+    <span style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600; line-height: 1.15; margin-top: 4px">Mejor una pausa</span>
+    <span style="font-size: 14px; line-height: 1.4; color: #C9CCD6">15 min sin pantalla. Después, un bloque ligero.</span>
+    <button style="margin-top: 10px; height: 52px; width: 180px; border: 0; border-radius: 26px; background: #F2A65A; color: #0B0D12; font: 600 16px Inter, sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2M10 2h4"></path></svg>
+      Empezar pausa
+    </button>
+  </div>
+</div>
+</div>
+</figure>
+</div></body></html>
