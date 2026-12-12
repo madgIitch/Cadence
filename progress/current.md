@@ -1,18 +1,17 @@
 # Sesión actual
 
-Feature: **CAD-003 · clasificador-ia-y-desglose-temarios** — estado: `review_pending`.
+Feature: **CAD-004 · sincronizacion-realtime-y-simulador** — estado: `review_pending`.
 
 - agente: sesión
 - rama: `main`
-- intentos: 2
+- intentos: 1
 
 ## Siguiente acción
 
-- Revisar el diff del commit `feat(clasificador-ia-y-desglose-temarios)` y cerrar con `node .harness/spec.mjs done CAD-003` (o `git revert` para descartarlo).
+- Revisar el diff del commit `feat(sincronizacion-realtime-y-simulador)` y cerrar con `node .harness/spec.mjs done CAD-004` (o `git revert` para descartarlo).
 
 ## Último resultado
 
 | intento | resultado | gate fallido | tts(s) | coste |
 |--:|--|--|--:|--:|
-| 1 | FALLO | diff-scope | 63.9 | — |
-| 1 | OK | — | 58.8 | — |
+| 1 | OK | — | 72.4 | — |

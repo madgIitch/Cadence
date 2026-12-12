@@ -9,3 +9,6 @@
 
 ## 2026-12-12T16:34:00.355Z — #CAD-003 clasificador-ia-y-desglose-temarios → review_pending
 - 2 intento(s) · agente sesión
+
+## 2026-12-12T19:34:57.603Z — #CAD-004 sincronizacion-realtime-y-simulador → review_pending
+- 1 intento(s) · agente sesión

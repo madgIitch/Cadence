@@ -172,7 +172,7 @@
       "sprint": 3,
       "title": "Sincronización en tiempo real y simulador biométrico",
       "description": "Canal en tiempo real entre companion app y smartwatch, más panel de control biométrico con presets (Descansado, Post-clase, Noche sin dormir, Estrés examen)",
-      "status": "spec_ready",
+      "status": "review_pending",
       "sdd": true,
       "priority": "must",
       "depends_on": [
