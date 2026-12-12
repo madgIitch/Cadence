@@ -126,7 +126,7 @@
       "sprint": 2,
       "title": "Desglose de temarios y etiquetado automático con IA",
       "description": "Permitir pegar un temario, lista de deberes o apuntes en la companion app y dividirlos automáticamente en micro-bloques etiquetados por carga cognitiva",
-      "status": "review_pending",
+      "status": "done",
       "sdd": true,
       "priority": "must",
       "depends_on": [
