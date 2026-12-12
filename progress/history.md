@@ -12,3 +12,6 @@
 
 ## 2026-12-12T19:34:57.603Z — #CAD-004 sincronizacion-realtime-y-simulador → review_pending
 - 1 intento(s) · agente sesión
+
+## 2026-12-12T22:12:01.254Z — #CAD-005 sensores-nativos-y-calibracion-baseline → review_pending
+- 1 intento(s) · agente sesión

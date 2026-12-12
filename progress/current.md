@@ -1,6 +1,6 @@
 # Sesión actual
 
-Feature: **CAD-004 · sincronizacion-realtime-y-simulador** — estado: `review_pending`.
+Feature: **CAD-005 · sensores-nativos-y-calibracion-baseline** — estado: `review_pending`.
 
 - agente: sesión
 - rama: `main`
@@ -8,10 +8,10 @@ Feature: **CAD-004 · sincronizacion-realtime-y-simulador** — estado: `review_
 
 ## Siguiente acción
 
-- Revisar el diff del commit `feat(sincronizacion-realtime-y-simulador)` y cerrar con `node .harness/spec.mjs done CAD-004` (o `git revert` para descartarlo).
+- Revisar el diff del commit `feat(sensores-nativos-y-calibracion-baseline)` y cerrar con `node .harness/spec.mjs done CAD-005` (o `git revert` para descartarlo).
 
 ## Último resultado
 
 | intento | resultado | gate fallido | tts(s) | coste |
 |--:|--|--|--:|--:|
-| 1 | OK | — | 72.4 | — |
+| 1 | OK | — | 47.4 | — |

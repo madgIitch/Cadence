@@ -209,7 +209,7 @@
       "sprint": 4,
       "title": "Lectura de sensores nativos y calibración de línea base",
       "description": "Integrar Google Health API para importar pulso, HRV, sueño y actividad sincronizados desde el Pixel Watch 3, calcular la línea base personal y alternar entre el plan real y los escenarios simulados del hackathon",
-      "status": "spec_ready",
+      "status": "review_pending",
       "sdd": true,
       "priority": "should",
       "depends_on": [
