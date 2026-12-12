@@ -84,3 +84,26 @@ Algoritmo determinista que calcula el CCI (0–100) a partir de HRV, pulso en re
 - **edge_cases:** ok
 - **ui_states:** ok
 
+<!-- harness:CAD-003 -->
+## CAD-003 · Desglose de temarios y etiquetado automático con IA
+
+Permitir pegar un temario, lista de deberes o apuntes en la companion app y dividirlos automáticamente en micro-bloques etiquetados por carga cognitiva
+
+### Scope aprobado
+
+  - `apps/web/**`
+  - `packages/shared/**`
+  - `firebase/**`
+  - `docs/DECISIONS.md`
+  - `docs/ARCHITECTURE.md`
+  - `.env.example`
+  - `package.json`
+  - `pnpm-lock.yaml`
+
+### Contexto técnico
+
+- **data_model:** ok
+- **external_contracts:** ok
+- **edge_cases:** ok
+- **ui_states:** ok
+

@@ -126,7 +126,7 @@
       "sprint": 2,
       "title": "Desglose de temarios y etiquetado automático con IA",
       "description": "Permitir pegar un temario, lista de deberes o apuntes en la companion app y dividirlos automáticamente en micro-bloques etiquetados por carga cognitiva",
-      "status": "pending",
+      "status": "spec_ready",
       "sdd": true,
       "priority": "must",
       "depends_on": [
@@ -139,15 +139,31 @@
       ],
       "tests": [],
       "acceptance": [
-        "Al introducir una lista de tareas o fragmento de programa académico, la app genera bloques accionables de 15 a 45 minutos clasificados en high, medium o mechanical.",
-        "Si la llamada al LLM falla o supera el timeout, un clasificador por palabras clave asigna carga y duración sin bloquear al usuario.",
-        "El estudiante puede reordenar, editar o marcar tareas como urgentes desde la web."
+        "`splitSyllabus` convierte texto libre (líneas, viñetas, numeración, `;`) en `TaskDraft` con `title`, `subject` (cabecera más cercana o `\"General\"`), `difficulty` entero 1–10 sugerida por palabras clave normalizadas (sin distinguir mayúsculas ni tildes) y `durationMin` entero múltiplo de 5 entre 15 y 45, devuelve a lo sumo 30 borradores y produce siempre el mismo resultado para la misma entrada.",
+        "`loadFromDifficulty` devuelve `mechanical` para 1–3, `medium` para 4–7 y `high` para 8–10 y rechaza 0, 11 y no enteros; `durationFromDifficulty` devuelve 15, 30 o 45 min según esa carga; `draftToTask` produce una `Task` válida con `cognitiveLoad` derivada de `difficulty`.",
+        "`Task` admite `urgent?: boolean` y `difficulty?: number` (entero 1–10): el esquema Zod, `Task.schema.json` y `Models.kt` coinciden (test de contrato); `planTasks` marca `urgent: true` en una tarea con `urgent === true` aunque no tenga deadline, y con las entradas de los fixtures de CAD-002 su salida no cambia.",
+        "En la web, el estudiante pega un texto, pulsa «Desglosar» y obtiene una lista editable de borradores (título, asignatura, dificultad 1–10 con su carga visible, duración 15–45, urgente, deadline); puede editar, eliminar y añadir tareas antes de guardarlas; «Desglosar» está deshabilitado con texto vacío, un texto de más de 20 000 caracteres muestra un aviso y una fila inválida bloquea «Guardar» con el error visible en la fila.",
+        "«Guardar» escribe todas las tareas en `users/{uid}/tasks` con un único `writeBatch` mediante Anonymous Auth, ignora un segundo clic mientras hay un guardado en curso y, si falla, conserva los borradores con un error visible y «Reintentar».",
+        "La lista de tareas guardadas permite cambiar título, dificultad, duración y deadline, marcar o desmarcar urgente y borrar, y muestra el orden calculado por `planTasks` con un CCI fijo `peak`; no existe orden manual persistido.",
+        "Las reglas de Firestore aceptan una tarea válida (con y sin `urgent` y `difficulty`) escrita por su dueño y rechazan una carga cognitiva inválida, una `durationMin` fuera de 5–480, una `difficulty` fuera de 1–10 y cualquier escritura de otro `uid` (tests en el emulador).",
+        "No hay llamadas a servicios de IA ni a ninguna API externa distinta de Firebase, y `LLM_API_KEY` ya no figura en `ENV_VARIABLES`, `ServerEnv`, `.env.example` ni en el test de entorno.",
+        "Los tests de `packages/shared` y `apps/web` no usan red y cubren cada criterio anterior.",
+        "`corepack pnpm typecheck`, `lint`, `test`, `test:rules` y `build` pasan."
       ],
       "scope": [
         "apps/web/**",
-        "packages/shared/**"
+        "packages/shared/**",
+        "firebase/**",
+        "docs/DECISIONS.md",
+        "docs/ARCHITECTURE.md",
+        ".env.example",
+        "package.json",
+        "pnpm-lock.yaml"
       ],
-      "spec_approved": false
+      "spec_approved": true,
+      "answers_hash": "sha256:fcb0bfa737e4d06206874df4afffc28c1147e41539e0a25570586b8da1c8760f",
+      "approved_by": "pepe",
+      "approved_at": "2026-12-12T16:05:28.736Z"
     },
     {
       "id": "CAD-004",

@@ -49,3 +49,16 @@ Decisiones registradas:
 - **tests:** ok
 
 Consecuencia: futuras features deben respetar este contrato salvo nuevo ADR.
+
+<!-- harness:CAD-003 -->
+## 2026-12-12 · CAD-003 aprobado
+
+Contexto: se aprobó el spec `CAD-003` (Desglose de temarios y etiquetado automático con IA).
+
+Decisiones registradas:
+
+- **auth_secrets:** ok
+- **rollback_compat:** ok
+- **tests:** ok
+
+Consecuencia: futuras features deben respetar este contrato salvo nuevo ADR.
