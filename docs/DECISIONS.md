@@ -81,3 +81,9 @@ Decisiones registradas:
 - **tests:** Diez cambios con latencia inferior a 2 s, paridad del motor, aislamiento y reconexión.
 
 Consecuencia: futuras features deben respetar este contrato salvo nuevo ADR.
+
+## CAD-005 · Señales reales y demo del hackathon
+
+La demo del hackathon usa el simulador de CAD-004. La versión de uso real deberá obtener pulso, HRV, sueño y movimiento a partir de mediciones y alimentar el mismo CCI. La interfaz identifica la procedencia de los datos. El plan basado en mediciones reales requiere las señales que exige el motor.
+
+Wear OS Health Services ofrece pulso y pasos. La disponibilidad del estado de sueño depende del dispositivo. Para HRV se evaluará una fuente que proporcione RMSSD o intervalos entre latidos. Quedan por validar el hardware objetivo, la cobertura de sueño, la conversión de pasos a movimiento y el protocolo de calibración. [Compatibilidad de Health Services](https://developer.android.com/health-and-fitness/health-services/compatibility) y [servicio de frecuencia cardíaca Bluetooth](https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/HRS_v1.0/out/en/index-en.html)
