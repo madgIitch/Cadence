@@ -86,10 +86,16 @@ Consecuencia: futuras features deben respetar este contrato salvo nuevo ADR.
 
 La demo del hackathon usa el simulador de CAD-004. La versión de uso real deberá obtener pulso, HRV, sueño y movimiento a partir de mediciones y alimentar el mismo CCI. La interfaz identifica la procedencia de los datos. El plan basado en mediciones reales requiere las señales que exige el motor.
 
-Wear OS Health Services ofrece pulso y pasos. La disponibilidad del estado de sueño depende del dispositivo. Para HRV se evaluará una fuente que proporcione RMSSD o intervalos entre latidos. Quedan por validar el hardware objetivo, la cobertura de sueño, la conversión de pasos a movimiento y el protocolo de calibración. [Compatibilidad de Health Services](https://developer.android.com/health-and-fitness/health-services/compatibility) y [servicio de frecuencia cardíaca Bluetooth](https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/HRS_v1.0/out/en/index-en.html)
+Wear OS Health Services ofrece pulso y pasos. La disponibilidad del estado de sueño depende del dispositivo. Para HRV se evaluará una fuente que proporcione RMSSD o intervalos entre latidos. Quedan por validar la adquisición en el hardware objetivo, la cobertura de sueño, la conversión de pasos a movimiento y el protocolo de calibración. [Compatibilidad de Health Services](https://developer.android.com/health-and-fitness/health-services/compatibility) y [servicio de frecuencia cardíaca Bluetooth](https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/HRS_v1.0/out/en/index-en.html)
 
-### Amazfit como primer hardware previsto
+### Pixel Watch 3 como reloj objetivo del hackathon
 
-El primer reloj físico previsto es Amazfit, con modelo y firmware por determinar. La demo funciona con el simulador y el cliente Wear OS existente. Para un Amazfit con Zepp OS, la vía de integración nativa es un Mini Program que entregue observaciones al CCI común. [Dispositivos Zepp OS](https://docs.zepp.com/docs/reference/related-resources/device-list/) y [arquitectura de Mini Programs](https://docs.zepp.com/docs/v2/guides/architecture/arc/)
+El equipo eligió Google Pixel Watch 3 para el hackathon. La PWA usa los escenarios biométricos simulados de CAD-004 y el reloj ejecuta el cliente Wear OS existente. La demo se puede reproducir también con el emulador Wear OS.
+
+Para la futura integración con mediciones reales, Google Health API documenta el Pixel Watch 3 como compatible con HRV diaria en RMSSD. La lectura se obtiene tras la sincronización de los datos y con autorización del usuario. La integración y el protocolo de línea base siguen pendientes de especificar. [Datos de HRV](https://developers.google.com/health/data-types/vitals) y [autorización OAuth](https://developers.google.com/health/setup)
+
+### Alternativa Amazfit evaluada
+
+Para un Amazfit con Zepp OS, la vía de integración nativa es un Mini Program que entregue observaciones al CCI común. [Dispositivos Zepp OS](https://docs.zepp.com/docs/reference/related-resources/device-list/) y [arquitectura de Mini Programs](https://docs.zepp.com/docs/v2/guides/architecture/arc/)
 
 Zepp OS documenta pulso, sueño y actividad. La selección de modelo queda condicionada a comprobar las APIs disponibles y una vía para leer RMSSD o intervalos entre latidos desde Cadence. Algunas versiones de Amazfit publican HRV en Apple Health. Esa vía depende del modelo y requeriría una integración de lectura en iOS. [Pulso](https://docs.zepp.com/docs/reference/device-app-api/newAPI/sensor/HeartRate/), [sueño](https://docs.zepp.com/docs/reference/device-app-api/newAPI/sensor/Sleep/), [pasos](https://docs.zepp.com/docs/v2/reference/device-app-api/newAPI/sensor/Step/) y [actualización Amazfit Balance](https://us.amazfit.com/blogs/product-update/amazfit-balance-series-software-update-smarter-training-navigation-and-health-insights)
