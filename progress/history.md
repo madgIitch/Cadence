@@ -6,3 +6,6 @@
 
 ## 2026-12-12T14:38:29.092Z — #CAD-002 motor-cci-y-reordenamiento → review_pending
 - 1 intento(s) · agente sesión
+
+## 2026-12-12T16:34:00.355Z — #CAD-003 clasificador-ia-y-desglose-temarios → review_pending
+- 2 intento(s) · agente sesión

@@ -1,17 +1,18 @@
 # Sesión actual
 
-Feature: **CAD-002 · motor-cci-y-reordenamiento** — estado: `review_pending`.
+Feature: **CAD-003 · clasificador-ia-y-desglose-temarios** — estado: `review_pending`.
 
 - agente: sesión
 - rama: `main`
-- intentos: 1
+- intentos: 2
 
 ## Siguiente acción
 
-- Revisar el diff del commit `feat(motor-cci-y-reordenamiento)` y cerrar con `node .harness/spec.mjs done CAD-002` (o `git revert` para descartarlo).
+- Revisar el diff del commit `feat(clasificador-ia-y-desglose-temarios)` y cerrar con `node .harness/spec.mjs done CAD-003` (o `git revert` para descartarlo).
 
 ## Último resultado
 
 | intento | resultado | gate fallido | tts(s) | coste |
 |--:|--|--|--:|--:|
-| 1 | OK | — | 38.2 | — |
+| 1 | FALLO | diff-scope | 63.9 | — |
+| 1 | OK | — | 58.8 | — |
