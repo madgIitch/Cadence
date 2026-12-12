@@ -7,27 +7,27 @@ const full = Object.fromEntries(Object.keys(ENV_VARIABLES).map((k) => [k, `valor
 
 describe("helper de configuración", () => {
   it("acepta un entorno completo", () => {
-    expect(readServerEnv(full).LLM_API_KEY).toBe("valor-LLM_API_KEY");
+    expect(readServerEnv(full).FIREBASE_PROJECT_ID).toBe("valor-FIREBASE_PROJECT_ID");
     expect(readClientEnv(full).NEXT_PUBLIC_FIREBASE_PROJECT_ID).toBe("valor-NEXT_PUBLIC_FIREBASE_PROJECT_ID");
   });
 
   it("nombra la variable ausente", () => {
-    const rest = Object.fromEntries(Object.entries(full).filter(([k]) => k !== "LLM_API_KEY"));
-    expect(() => readServerEnv(rest)).toThrowError(/LLM_API_KEY/);
+    const rest = Object.fromEntries(Object.entries(full).filter(([k]) => k !== "GOOGLE_APPLICATION_CREDENTIALS"));
+    expect(() => readServerEnv(rest)).toThrowError(/GOOGLE_APPLICATION_CREDENTIALS/);
     try {
       readServerEnv(rest);
     } catch (e) {
       expect(e).toBeInstanceOf(EnvError);
-      expect((e as EnvError).missing).toEqual(["LLM_API_KEY"]);
+      expect((e as EnvError).missing).toEqual(["GOOGLE_APPLICATION_CREDENTIALS"]);
     }
   });
 
   it("trata una variable vacía como ausente y lista todas las que faltan", () => {
     try {
-      readServerEnv({ ...full, FIREBASE_PROJECT_ID: "", LLM_API_KEY: undefined });
+      readServerEnv({ ...full, FIREBASE_PROJECT_ID: "", GOOGLE_APPLICATION_CREDENTIALS: undefined });
       expect.unreachable();
     } catch (e) {
-      expect((e as EnvError).missing.sort()).toEqual(["FIREBASE_PROJECT_ID", "LLM_API_KEY"]);
+      expect((e as EnvError).missing.sort()).toEqual(["FIREBASE_PROJECT_ID", "GOOGLE_APPLICATION_CREDENTIALS"]);
     }
   });
 
@@ -54,6 +54,11 @@ describe("secretos fuera del repositorio", () => {
   it(".env.example no declara variables que el helper no conoce", () => {
     const declared = example.split("\n").filter((l) => /^[A-Z_]+=/.test(l)).map((l) => l.split("=")[0]);
     expect(declared.sort()).toEqual(Object.keys(ENV_VARIABLES).sort());
+  });
+
+  it("no hay clave de ningún servicio de IA en el entorno (CAD-003 va sin LLM)", () => {
+    expect(Object.keys(ENV_VARIABLES)).not.toContain("LLM_API_KEY");
+    expect(example).not.toMatch(/LLM|OPENAI/i);
   });
 
   it(".gitignore excluye .env, google-services.json y cuentas de servicio", () => {

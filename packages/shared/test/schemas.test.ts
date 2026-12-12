@@ -21,6 +21,21 @@ describe("Task", () => {
     expect(Task.safeParse({ ...task, deadline: "2026-12-20T23:59:00Z" }).success).toBe(true);
   });
 
+  it("acepta urgent y difficulty (CAD-003), ambos opcionales", () => {
+    expect(Task.safeParse({ ...task, urgent: true, difficulty: 7 }).success).toBe(true);
+    expect(Task.safeParse({ ...task, urgent: false }).success).toBe(true);
+    for (const difficulty of [1, 10]) expect(Task.safeParse({ ...task, difficulty }).success).toBe(true);
+  });
+
+  it.each([
+    ["dificultad 0", { difficulty: 0 }],
+    ["dificultad 11", { difficulty: 11 }],
+    ["dificultad no entera", { difficulty: 5.5 }],
+    ["urgent no booleano", { urgent: "sí" }],
+  ])("rechaza %s", (_name, patch) => {
+    expect(Task.safeParse({ ...task, ...patch }).success).toBe(false);
+  });
+
   it.each([
     ["título vacío", { title: "" }],
     ["título de 201 caracteres", { title: "a".repeat(201) }],

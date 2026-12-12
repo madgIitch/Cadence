@@ -197,3 +197,31 @@ describe("planTasks · límites, errores y propiedades", () => {
     }
   });
 });
+
+describe("tareas marcadas urgentes (CAD-003)", () => {
+  it("urgent sin deadline marca el ítem como urgente y sube su prioridad", () => {
+    const plan = planTasks(
+      [task({ id: "a", cognitiveLoad: "medium" }), task({ id: "b", cognitiveLoad: "medium", urgent: true })],
+      energy(90),
+      NOW,
+    );
+    expect(ids(plan)).toEqual(["b", "a"]);
+    expect(plan.items.map((i) => i.urgent)).toEqual([true, false]);
+  });
+
+  it("urgent: false o ausente se comporta como antes (solo manda el deadline)", () => {
+    const plan = planTasks([task({ id: "a", cognitiveLoad: "medium", urgent: false, deadline: hoursFromNow(100) })], energy(90), NOW);
+    expect(plan.items[0]?.urgent).toBe(false);
+  });
+
+  it("urgent con deadline lejano sigue siendo urgente en el plan", () => {
+    const plan = planTasks([task({ id: "a", cognitiveLoad: "high", urgent: true, deadline: hoursFromNow(200) })], energy(90), NOW);
+    expect(plan.items[0]?.urgent).toBe(true);
+  });
+
+  it("difficulty no cambia el orden: solo cuenta la carga", () => {
+    const base = [task({ id: "a", cognitiveLoad: "high" }), task({ id: "b", cognitiveLoad: "medium" })];
+    const withDifficulty = [{ ...base[0]!, difficulty: 1 }, { ...base[1]!, difficulty: 10 }];
+    expect(planTasks(withDifficulty, energy(90), NOW)).toEqual(planTasks(base, energy(90), NOW));
+  });
+});

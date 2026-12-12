@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@cadence/shared": "workspace:*",
+    "firebase": "^11.10.0",
     "next": "^15",
     "react": "^19",
     "react-dom": "^19"

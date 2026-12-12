@@ -29,7 +29,7 @@ export function parseEnums(source: string): Record<string, string[]> {
   return enums;
 }
 
-const PRIMITIVES: Record<string, string> = { string: "String", integer: "Int", number: "Double" };
+const PRIMITIVES: Record<string, string> = { string: "String", integer: "Int", number: "Double", boolean: "Boolean" };
 
 function expectedKotlinType(prop: Record<string, unknown>, enums: Record<string, string[]>): (t: string) => boolean {
   if (Array.isArray(prop.enum)) {

@@ -11,9 +11,13 @@ describe("JSON Schema", () => {
   it("refleja campos, obligatoriedad y rangos de Task", () => {
     const task = toJsonSchema("Task");
     expect(Object.keys(task.properties ?? {}).sort()).toEqual(
-      ["cognitiveLoad", "createdAt", "deadline", "durationMin", "id", "status", "subject", "title", "updatedAt"],
+      ["cognitiveLoad", "createdAt", "deadline", "difficulty", "durationMin", "id", "status", "subject", "title", "updatedAt", "urgent"],
     );
     expect(task.required).not.toContain("deadline");
+    expect(task.required).not.toContain("urgent");
+    expect(task.required).not.toContain("difficulty");
+    expect(task.properties?.difficulty).toMatchObject({ type: "integer", minimum: 1, maximum: 10 });
+    expect(task.properties?.urgent).toMatchObject({ type: "boolean" });
     expect(task.required).toContain("title");
     expect(task.properties?.durationMin).toMatchObject({ type: "integer", minimum: 5, maximum: 480 });
     expect(task.properties?.cognitiveLoad).toMatchObject({ enum: ["high", "medium", "mechanical"] });

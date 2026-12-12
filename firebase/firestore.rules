@@ -3,8 +3,34 @@ rules_version = '2';
 // Cada usuario solo accede a sus propios datos bajo users/{uid}. Todo lo demás está denegado.
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /users/{uid}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Forma de una tarea (espejo de `Task` en packages/shared). Las reglas se combinan con OR, así que
+    // la regla genérica de abajo EXCLUYE `tasks`: si no, permitiría escribir cualquier forma.
+    function isTask(d, taskId) {
+      return d.keys().hasAll(['id', 'title', 'subject', 'durationMin', 'cognitiveLoad', 'status', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['id', 'title', 'subject', 'durationMin', 'cognitiveLoad', 'status', 'createdAt', 'updatedAt', 'deadline', 'urgent', 'difficulty'])
+        && d.id == taskId
+        && d.title is string && d.title.size() >= 1 && d.title.size() <= 200
+        && d.subject is string && d.subject.size() >= 1 && d.subject.size() <= 100
+        && d.durationMin is int && d.durationMin >= 5 && d.durationMin <= 480
+        && d.cognitiveLoad in ['high', 'medium', 'mechanical']
+        && d.status in ['todo', 'in_progress', 'done', 'skipped']
+        && d.createdAt is string && d.updatedAt is string
+        && (!('deadline' in d) || d.deadline is string)
+        && (!('urgent' in d) || d.urgent is bool)
+        && (!('difficulty' in d) || (d.difficulty is int && d.difficulty >= 1 && d.difficulty <= 10));
+    }
+
+    match /users/{uid}/tasks/{taskId} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && isTask(request.resource.data, taskId);
+    }
+
+    match /users/{uid}/{collection}/{rest=**} {
+      allow read, write: if isOwner(uid) && collection != 'tasks';
     }
   }
 }

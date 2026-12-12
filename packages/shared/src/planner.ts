@@ -21,7 +21,7 @@ export type PlannedItem = {
   order: number;
   /** Aplazada: no se planifica un bloque ahora, pero sigue pendiente. */
   deferred: boolean;
-  /** Vence en 24 h o menos, o ya venció. */
+  /** Marcada urgente por el estudiante, o vence en 24 h o menos (o ya venció). */
   urgent: boolean;
   /** Minutos del bloque: `min(durationMin, recommendedBlockMin)`, o 0 si está aplazada. */
   blockMin: number;
@@ -83,14 +83,15 @@ export function planTasks(tasks: unknown, cci: Pick<CciResult, "cci" | "state" |
   const pending = parsedTasks.filter((t) => t.status === "todo" || t.status === "in_progress");
   const score = (task: Task, weight: number): Scored => {
     const hoursLeft = task.deadline === undefined ? undefined : (Date.parse(task.deadline) - now) / 3_600_000;
-    const u = urgency(hoursLeft);
+    // Una tarea marcada urgente sin deadline cuenta como urgencia máxima.
+    const u = task.urgent === true && hoursLeft === undefined ? 1 : urgency(hoursLeft);
     return { task, hoursLeft, urgency: u, priority: 0.5 * weight + 0.5 * u };
   };
   const toItem = (s: Scored, order: number, deferred: boolean): PlannedItem => ({
     taskId: s.task.id,
     order,
     deferred,
-    urgent: s.hoursLeft !== undefined && s.hoursLeft <= URGENT_WITHIN_HOURS,
+    urgent: s.task.urgent === true || (s.hoursLeft !== undefined && s.hoursLeft <= URGENT_WITHIN_HOURS),
     blockMin: deferred ? 0 : Math.min(s.task.durationMin, energy.recommendedBlockMin),
   });
 

@@ -11,7 +11,6 @@ export const ENV_VARIABLES = {
   NEXT_PUBLIC_FIREBASE_APP_ID: { public: true },
   FIREBASE_PROJECT_ID: { public: false },
   GOOGLE_APPLICATION_CREDENTIALS: { public: false },
-  LLM_API_KEY: { public: false },
 } as const;
 
 export type EnvVariableName = keyof typeof ENV_VARIABLES;
@@ -29,7 +28,6 @@ export type ClientEnv = z.infer<typeof ClientEnv>;
 export const ServerEnv = ClientEnv.extend({
   FIREBASE_PROJECT_ID: required("FIREBASE_PROJECT_ID"),
   GOOGLE_APPLICATION_CREDENTIALS: required("GOOGLE_APPLICATION_CREDENTIALS"),
-  LLM_API_KEY: required("LLM_API_KEY"),
 });
 export type ServerEnv = z.infer<typeof ServerEnv>;
 

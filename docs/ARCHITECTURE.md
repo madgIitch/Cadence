@@ -24,7 +24,7 @@ Objetivo no negociable: no es un dispositivo médico ni diagnostica; funciona si
 ## Integraciones externas
 
 - Firebase (Auth + Firestore): reglas por `uid`; entorno local con el emulador de Firestore (`demo-cadence`). Variables en `.env.example`.
-- LLM (CAD-003): clave `LLM_API_KEY`, solo servidor.
+- Sin LLM ni otras APIs de IA (decisión de CAD-003): el desglose de temarios es un clasificador local por palabras clave y la dificultad la puntúa el estudiante de 1 a 10.
 
 ## Restricciones conocidas
 

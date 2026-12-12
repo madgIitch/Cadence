@@ -43,6 +43,8 @@ data class Task(
     val durationMin: Int,
     val cognitiveLoad: CognitiveLoad,
     val deadline: String? = null,
+    val urgent: Boolean? = null,
+    val difficulty: Int? = null,
     val status: TaskStatus,
     val createdAt: String,
     val updatedAt: String,

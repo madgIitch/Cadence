@@ -16,6 +16,10 @@ export type ReadingSource = z.infer<typeof ReadingSource>;
 /** Fecha-hora ISO-8601 en UTC (`2026-12-12T10:00:00Z`). La conversión a `Timestamp` de Firestore es cosa del borde de datos. */
 const isoDateTime = z.iso.datetime();
 
+/** Dificultad que puntúa el estudiante, de 1 (trivial) a 10 (muy exigente). Se traduce a `CognitiveLoad` con `loadFromDifficulty`. */
+export const Difficulty = z.number().int().min(1).max(10);
+export type Difficulty = z.infer<typeof Difficulty>;
+
 export const Task = z.object({
   id: z.string().min(1),
   title: z.string().min(1).max(200),
@@ -23,6 +27,10 @@ export const Task = z.object({
   durationMin: z.number().int().min(5).max(480),
   cognitiveLoad: CognitiveLoad,
   deadline: isoDateTime.optional(),
+  /** Marcada urgente por el estudiante, aunque no tenga deadline. */
+  urgent: z.boolean().optional(),
+  /** Dificultad 1–10 que puntuó el estudiante; `cognitiveLoad` se deriva de ella. */
+  difficulty: Difficulty.optional(),
   status: TaskStatus,
   createdAt: isoDateTime,
   updatedAt: isoDateTime,
