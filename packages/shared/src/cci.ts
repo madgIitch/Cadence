@@ -52,7 +52,7 @@ export const BLOCK_MINUTES = { peak: 45, maintenance: 25, recovery: 0 } as const
 /** Bajo este CCI, la recuperación propone respiración guiada en lugar de descanso. HEURÍSTICA. */
 export const GUIDED_BREATHING_BELOW = 20;
 
-const Baseline = z.object({
+export const Baseline = z.object({
   hrvRmssdMs: z.number().positive(),
   restingHeartRateBpm: z.number().min(30).max(220),
 });

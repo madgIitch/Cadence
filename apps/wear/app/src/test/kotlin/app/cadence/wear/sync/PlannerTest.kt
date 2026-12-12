@@ -26,6 +26,26 @@ class PlannerTest {
         }
     }
 
+    @Test
+    fun `usa la linea base personal y deja de usar un plan real caducado`() {
+        val fixtures = checkNotNull(javaClass.getResource("/cci-scenarios.json")).readText()
+        val plans = json.decodeFromString<Fixtures>(fixtures)
+        val health = checkNotNull(javaClass.getResource("/google-health-plan.json")).readText()
+        val fixture = json.decodeFromString<RealFixture>(health)
+        val now = Instant.parse(plans.nowIso)
+        val reading = checkNotNull(fixture.snapshot.reading(now))
+        val plan = computePlan(reading, plans.tasks, now, checkNotNull(fixture.snapshot.baseline))
+        assertEquals(fixture.cci, plan.cci)
+        assertEquals(fixture.state, plan.energy.name.lowercase())
+        val expected = plans.scenarios.first { it.expected.state == fixture.state }.expectedPlan
+        assertEquals(expected.items, plan.blocks.mapIndexed { index, block ->
+            Item(block.task.id, index + 1, block.deferred, block.urgent, block.minutes)
+        })
+        assertEquals(null, fixture.snapshot.reading(Instant.parse(fixture.snapshot.expiresAt)))
+    }
+
+    @Serializable private data class RealFixture(val snapshot: HealthSnapshot, val cci: Int, val state: String)
+
     @Serializable private data class Fixtures(val nowIso: String, val tasks: List<Task>, val scenarios: List<Scenario>)
     @Serializable private data class Scenario(val id: String, val reading: BiometricReading, val expected: Expected, val expectedPlan: Plan)
     @Serializable private data class Expected(val cci: Int, val state: String, val recommendedBlockMin: Int)

@@ -25,6 +25,7 @@ import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonPrimitive
 import java.time.Instant
 import java.util.UUID
+import org.json.JSONObject
 
 internal fun firebase(context: Context): Pair<FirebaseAuth, FirebaseFirestore>? {
     if (BuildConfig.FIREBASE_PROJECT_ID.isBlank() || BuildConfig.FIREBASE_APP_ID.isBlank() ||
@@ -63,6 +64,8 @@ internal data class Block(
 @Serializable
 internal data class CachedWatch(
     val reading: BiometricReading? = null,
+    val realHealth: HealthSnapshot? = null,
+    val mode: ReadingMode = ReadingMode.SIMULATOR,
     val tasks: List<Task>? = null,
     val block: Block? = null,
 )
@@ -166,7 +169,25 @@ internal class WatchSync(context: Context, private val auth: FirebaseAuth, priva
                 }
                 updateConnection()
             },
+            user.collection("readings").document("google-health").addSnapshotListener(MetadataChanges.INCLUDE) { snapshot, error ->
+                if (!isCurrent(next, activeGeneration)) return@addSnapshotListener
+                if (error == null && snapshot != null && !snapshot.metadata.isFromCache) {
+                    val realHealth = snapshot.data?.let {
+                        runCatching {
+                            json.decodeFromString<HealthSnapshot>(JSONObject(it).toString()).also { health ->
+                                Instant.parse(health.synchronizedAt)
+                                health.expiresAt?.let(Instant::parse)
+                            }
+                        }.getOrNull()
+                    }
+                    save(cached.copy(realHealth = realHealth))
+                }
+            },
         )
+    }
+
+    fun selectMode(mode: ReadingMode) {
+        save(cached.copy(mode = mode))
     }
 
     private fun isCurrent(owner: String, expectedGeneration: Int) =

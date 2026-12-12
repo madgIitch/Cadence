@@ -47,13 +47,14 @@ service cloud.firestore {
     }
 
     match /users/{uid}/{collection}/{documentId} {
-      allow read: if isOwner(uid) && collection != 'tasks';
-      allow write: if isOwner(uid) && collection != 'tasks'
-        && !(collection == 'readings' && documentId == 'simulator');
+      allow read: if isOwner(uid) && collection != 'tasks' && collection != 'googleHealthPrivate';
+      allow write: if isOwner(uid) && collection != 'tasks' && collection != 'googleHealthPrivate'
+        && !(collection == 'readings' && documentId in ['simulator', 'google-health']);
     }
 
     match /users/{uid}/{collection}/{documentId}/{subcollection}/{rest=**} {
-      allow read, write: if isOwner(uid) && collection != 'tasks';
+      allow read, write: if isOwner(uid) && collection != 'tasks' && collection != 'googleHealthPrivate'
+        && !(collection == 'readings' && documentId == 'google-health');
     }
   }
 }

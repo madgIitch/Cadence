@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs";
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from "@firebase/rules-unit-testing";
-import { afterAll, beforeAll, beforeEach, describe, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { begin, cookieContext, disconnect, finish, openAttempt, synchronize } from "../../apps/web/lib/google-health/service";
+import { scopes, seal } from "../../apps/web/lib/google-health/provider";
 
 let env: RulesTestEnvironment;
 
@@ -166,5 +169,133 @@ describe("CAD-004: lectura simulada y sesiones por UID", () => {
     const alice = env.authenticatedContext("alice").firestore();
     await assertFails(alice.doc("users/alice/readings/simulator").set({ ...reading, ...patch }));
     await assertSucceeds(alice.doc("users/alice/readings/otro").set({ source: "sensor", heartRateBpm: 70 }));
+  });
+});
+
+describe("CAD-005: conexión privada e instantánea real", () => {
+  it("solo deja leer la instantánea al propietario y oculta toda la conexión a clientes", async () => {
+    const reading = "users/alice/readings/google-health";
+    const token = "users/alice/googleHealthPrivate/connection";
+    const nested = `${token}/attempts/one`;
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await db.doc(reading).set({ source: "sensor" });
+      await db.doc(token).set({ refresh: "cifrado" });
+      await db.doc(nested).set({ state: "pendiente" });
+    });
+    const alice = env.authenticatedContext("alice").firestore();
+    const bob = env.authenticatedContext("bob").firestore();
+    await assertSucceeds(alice.doc(reading).get());
+    await assertFails(alice.doc(reading).set({ source: "sensor" }));
+    await assertFails(alice.doc(reading).delete());
+    await assertFails(alice.doc(`${reading}/copies/one`).set({ source: "sensor" }));
+    await assertFails(bob.doc(reading).get());
+    for (const path of [token, nested]) {
+      await assertFails(alice.doc(path).get());
+      await assertFails(alice.doc(path).set({ refresh: "cliente" }));
+      await assertFails(bob.doc(path).get());
+    }
+  });
+});
+
+describe("CAD-005: OAuth y sincronización contra Firestore emulado", () => {
+  const config = {
+    clientId: "demo-client", clientSecret: "demo-secret", key: Buffer.alloc(32, 3),
+    callback: new URL("http://localhost:3000/api/salud/callback"),
+  };
+  const authorized = { access_token: "mock-access", refresh_token: "mock-refresh", scope: scopes.join(" ") };
+  const nativeFetch = globalThis.fetch;
+  const uid = "alice";
+
+  async function grant() {
+    const { cookie, url } = await begin(uid, config);
+    const attempt = openAttempt(cookie, config);
+    expect(new URL(url).searchParams.get("scope")?.split(" ")).toEqual(scopes);
+    expect(new URL(url).searchParams.get("code_challenge_method")).toBe("S256");
+    return seal(JSON.stringify({ ...attempt, code: "mock-code" }), config.key, cookieContext);
+  }
+
+  function mockGoogle(handler: (url: URL, init?: RequestInit) => Response | Promise<Response>) {
+    vi.stubGlobal("fetch", (value: string | URL | Request, init?: RequestInit) => {
+      const url = new URL(value instanceof Request ? value.url : value);
+      return ["oauth2.googleapis.com", "health.googleapis.com"].includes(url.hostname)
+        ? Promise.resolve(handler(url, init)) : nativeFetch(value, init);
+    });
+  }
+
+  beforeEach(() => vi.stubEnv("FIREBASE_PROJECT_ID", "demo-cadence"));
+  afterAll(() => vi.unstubAllEnvs());
+
+  it("rechaza el intento desde otro UID, los estados vencidos y el uso repetido", async () => {
+    mockGoogle(() => Response.json(authorized));
+    try {
+      const cookie = await grant();
+      const expired = { ...openAttempt(cookie, config), expires: Date.now() - 1 };
+      await expect(finish(uid, seal(JSON.stringify(expired), config.key, cookieContext), config)).rejects.toMatchObject({ code: "oauth-state" });
+      await expect(finish("bob", cookie, config)).rejects.toMatchObject({ code: "oauth-state" });
+      await finish(uid, cookie, config);
+      await expect(finish(uid, cookie, config)).rejects.toMatchObject({ code: "oauth-state" });
+      await env.withSecurityRulesDisabled(async (ctx) => {
+        const stored = await ctx.firestore().doc("users/alice/googleHealthPrivate/connection").get();
+        expect(stored.get("refresh")).toEqual(expect.any(String));
+        expect(stored.get("refresh")).not.toContain("mock-refresh");
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("una sincronización tardía no repone la lectura después de desconectar", async () => {
+    let release!: () => void;
+    let requested!: () => void;
+    const pending = new Promise<void>(resolve => { release = resolve; });
+    const syncing = new Promise<void>(resolve => { requested = resolve; });
+    mockGoogle(async url => {
+      if (url.pathname === "/token") return Response.json(authorized);
+      if (url.pathname === "/revoke") return new Response(null);
+      requested();
+      await pending;
+      return Response.json({ dataPoints: [] });
+    });
+    try {
+      await finish(uid, await grant(), config);
+      const sync = synchronize(uid, "Europe/Madrid", config);
+      const failure = expect(sync).rejects.toMatchObject({ code: "connection-changed" });
+      await syncing;
+      await disconnect(uid, config);
+      release();
+      await failure;
+      await env.withSecurityRulesDisabled(async (ctx) => {
+        const db = ctx.firestore();
+        expect((await db.doc("users/alice/readings/google-health").get()).exists).toBe(false);
+        expect((await db.doc("users/alice/googleHealthPrivate/connection").get()).exists).toBe(false);
+      });
+    } finally {
+      release();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("elimina conexión y lectura al recibir invalid_grant y conserva la simulación", async () => {
+    let revoked = false;
+    mockGoogle(() => revoked ? Response.json({ error: "invalid_grant" }, { status: 400 }) : Response.json(authorized));
+    try {
+      await finish(uid, await grant(), config);
+      await env.withSecurityRulesDisabled(async (ctx) => {
+        const db = ctx.firestore();
+        await db.doc("users/alice/readings/google-health").set({ source: "sensor" });
+        await db.doc("users/alice/readings/simulator").set({ source: "simulator" });
+      });
+      revoked = true;
+      await expect(synchronize(uid, "Europe/Madrid", config)).rejects.toMatchObject({ code: "revoked" });
+      await env.withSecurityRulesDisabled(async (ctx) => {
+        const db = ctx.firestore();
+        expect((await db.doc("users/alice/readings/google-health").get()).exists).toBe(false);
+        expect((await db.doc("users/alice/readings/simulator").get()).exists).toBe(true);
+        expect((await db.doc("users/alice/googleHealthPrivate/connection").get()).exists).toBe(false);
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

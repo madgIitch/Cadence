@@ -5,3 +5,4 @@ export * from "./cci";
 export * from "./planner";
 export * from "./difficulty";
 export * from "./syllabus";
+export * from "./health";

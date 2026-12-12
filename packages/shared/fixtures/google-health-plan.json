@@ -1,0 +1,20 @@
+{
+  "snapshot": {
+    "source": "sensor",
+    "provider": "google-health",
+    "synchronizedAt": "2026-12-14T09:00:00Z",
+    "observedDate": "2026-12-14",
+    "stepsDate": "2026-12-13",
+    "expiresAt": "2026-12-15T23:00:00Z",
+    "steps": 0,
+    "hrvRmssdMs": 42,
+    "heartRateBpm": 66,
+    "sleepMinutes": 0,
+    "movementLevel": 0,
+    "baselineDays": 7,
+    "baseline": { "hrvRmssdMs": 42, "restingHeartRateBpm": 63 },
+    "missing": []
+  },
+  "cci": 51,
+  "state": "maintenance"
+}

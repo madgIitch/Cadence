@@ -1,7 +1,7 @@
 import { initializeApp, getApps, getApp, type FirebaseApp } from "firebase/app";
 import { connectAuthEmulator, getAuth, onAuthStateChanged, signInAnonymously, type User } from "firebase/auth";
 import { collection, connectFirestoreEmulator, deleteDoc, doc, getFirestore, onSnapshot, setDoc, writeBatch } from "firebase/firestore";
-import { BiometricReading, Task } from "@cadence/shared";
+import { BiometricReading, HealthSnapshot, Task } from "@cadence/shared";
 import { stripUndefined, type TaskRepository } from "./task-repository";
 
 /** Next solo sustituye `process.env.NEXT_PUBLIC_X` escrito literalmente: no se puede leer con `readClientEnv`. */
@@ -115,4 +115,13 @@ export function createFirestoreRepository(uid: string): TaskRepository {
       );
     },
   };
+}
+
+export function watchHealth(uid: string, onValue: (value: HealthSnapshot | undefined) => void, onError: (error: Error) => void) {
+  const { db, auth } = firebaseClients();
+  return onSnapshot(doc(db, "users", uid, "readings", "google-health"), (snapshot) => {
+    if (auth.currentUser?.uid !== uid) return;
+    const parsed = HealthSnapshot.safeParse(snapshot.data());
+    onValue(parsed.success ? parsed.data : undefined);
+  }, onError);
 }

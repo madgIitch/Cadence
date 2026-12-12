@@ -53,6 +53,7 @@ import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.Text
 import app.cadence.wear.sync.Delivery
 import app.cadence.wear.sync.Energy
+import app.cadence.wear.sync.ReadingMode
 import app.cadence.wear.sync.WatchSync
 import app.cadence.wear.sync.computePlan
 import app.cadence.wear.sync.firebase
@@ -103,7 +104,14 @@ private fun Watch(model: WatchSync) {
     BackHandler(enabled = showAccount) { showAccount = false }
     if (showAccount) {
         WatchFace {
-            Text("Cuenta del reloj", color = Light, fontSize = 17.sp)
+            Text("Ajustes", color = Light, fontSize = 17.sp)
+            val mode = model.cached.mode
+            Text(if (mode == ReadingMode.REAL) "Modo actual: Datos reales" else "Modo actual: Simulador",
+                color = Muted, fontSize = 12.sp)
+            Action(if (mode == ReadingMode.REAL) "Usar simulador" else "Usar datos reales") {
+                model.selectMode(if (mode == ReadingMode.REAL) ReadingMode.SIMULATOR else ReadingMode.REAL)
+                showAccount = false
+            }
             Action("Cerrar sesión", onClick = model::signOut)
             Text("Volver", color = Blue, modifier = Modifier.clickable { showAccount = false }.padding(6.dp))
         }
@@ -111,10 +119,26 @@ private fun Watch(model: WatchSync) {
     }
 
     val cached = model.cached
-    val reading = cached.reading
+    val real = cached.mode == ReadingMode.REAL
+    val health = cached.realHealth
+    val expiry = health?.expiresAt?.let(Instant::parse)
+    var now by remember(uid, real, expiry) { mutableStateOf(Instant.now()) }
+    LaunchedEffect(real, expiry) {
+        if (real && expiry != null) {
+            while (now < expiry) {
+                delay((expiry.toEpochMilli() - now.toEpochMilli()).coerceIn(1, 60_000))
+                now = Instant.now()
+            }
+        }
+    }
+    val reading = if (real) health?.reading(now) else cached.reading
+    val baseline = if (real) health?.baseline else null
     val tasks = cached.tasks
-    val plan = remember(reading, tasks) {
-        if (reading != null && tasks != null) computePlan(reading, tasks, Instant.parse(reading.capturedAt)) else null
+    val plan = remember(reading, tasks, baseline) {
+        if (reading != null && tasks != null) {
+            val evaluatedAt = Instant.parse(reading.capturedAt)
+            if (baseline == null) computePlan(reading, tasks, evaluatedAt) else computePlan(reading, tasks, evaluatedAt, baseline)
+        } else null
     }
     val next = plan?.blocks?.firstOrNull { !it.deferred }
     val block = cached.block
@@ -131,7 +155,7 @@ private fun Watch(model: WatchSync) {
 
     // Antes de registrar la latencia se dibuja la composición que contiene este plan.
     val drawMarker = remember(reading?.id, plan, uid) { DrawMarker() }
-    val instrumentation = if (BuildConfig.FIREBASE_EMULATORS && reading != null && plan != null) {
+    val instrumentation = if (BuildConfig.FIREBASE_EMULATORS && !real && reading != null && plan != null) {
         Modifier.drawWithContent {
             drawContent()
             if (!drawMarker.logged) {
@@ -170,8 +194,16 @@ private fun Watch(model: WatchSync) {
                 Action("Siguiente", onClick = model::acknowledge)
             }
             null -> {
+                Text(
+                    if (real) listOfNotNull("Datos reales", health?.observedDate).joinToString(" · ") else "Simulador",
+                    color = Muted, fontSize = 11.sp,
+                )
                 if (plan != null) Text("Energía ${plan.cci}", color = energyColor, fontSize = 13.sp)
                 when {
+                    reading == null && real -> {
+                        Heading(health?.issue(now) ?: "Esperando datos reales")
+                        Action("Usar simulador") { model.selectMode(ReadingMode.SIMULATOR) }
+                    }
                     reading == null -> Heading("Esperando al simulador")
                     plan == null -> Heading("Esperando tareas")
                     plan.blocks.isEmpty() -> Heading("Sin tareas pendientes")

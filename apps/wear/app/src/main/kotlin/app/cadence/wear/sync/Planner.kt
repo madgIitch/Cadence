@@ -18,13 +18,18 @@ data class PlannedBlock(val task: Task, val minutes: Int, val urgent: Boolean) {
 data class StudyPlan(val cci: Int, val energy: Energy, val blocks: List<PlannedBlock>)
 
 /** Port del motor CAD-002 en packages/shared. El mismo instante de lectura fija el orden en ambos clientes. */
-fun computePlan(reading: BiometricReading, tasks: List<Task>, now: Instant): StudyPlan {
+fun computePlan(
+    reading: BiometricReading,
+    tasks: List<Task>,
+    now: Instant,
+    baseline: PersonalBaseline = PersonalBaseline(42.0, 65.0),
+): StudyPlan {
     fun ramp(value: Double, zero: Double, full: Double) =
         ((value - zero) / (full - zero)).coerceIn(0.0, 1.0) * 100
 
     val components = buildList {
-        add(ramp(reading.hrvRmssdMs / 42, .5, 1.2) to .40)
-        add(ramp(reading.heartRateBpm - 65, 30.0, 0.0) to .25)
+        add(ramp(reading.hrvRmssdMs / baseline.hrvRmssdMs, .5, 1.2) to .40)
+        add(ramp(reading.heartRateBpm - baseline.restingHeartRateBpm, 30.0, 0.0) to .25)
         add(ramp(reading.movementLevel, 0.0, .3) to .10)
         reading.sleepMinutes?.let { add(ramp(it, 240.0, 420.0) to .25) }
     }

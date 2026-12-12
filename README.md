@@ -76,3 +76,15 @@ Para usar un proyecto Firebase real, habilita los proveedores Anónimo y Correo/
 ## CI
 
 `.github/workflows/ci.yml` ejecuta tres jobs: `node` (typecheck, lint, test, build de la web), `rules` (emulador de Firestore) y `wear` (Gradle `assembleDebug`).
+
+## CAD-005 con un Pixel Watch 3
+
+Para la demo puedes usar los cuatro escenarios del simulador con Wear OS emulado o con el reloj. El modo inicial es Simulador. La opción de datos reales se encuentra en Ajustes del reloj.
+
+Para probar la importación real, habilita Google Health API en un proyecto de Google Cloud y crea un cliente OAuth de tipo aplicación web. Añade la cuenta que sincroniza el Pixel Watch 3 como usuario de prueba y registra la URI exacta del callback `/api/salud/callback`. Configura las variables de servidor de `.env.example` en la PWA, incluida una clave generada con `openssl rand -base64 32`. El servidor necesita credenciales de administración de Firebase para el mismo proyecto que los clientes. En el despliegue registra solo la ruta del callback en el proxy, sin sus parámetros OAuth. [Configuración de Google Health API](https://developers.google.com/health/setup)
+
+1. Sincroniza el reloj con Google. Usa una cuenta de prueba con un solo reloj vinculado y al menos siete días previos con HRV y pulso diario en reposo. El día evaluado debe incluir sueño principal y el día anterior debe tener un recuento de pasos.
+2. En la PWA vincula la cuenta Cadence desde `/simulador`. Entra con esa misma cuenta en el reloj. Abre `/salud`, conecta Google y comprueba la fecha y las cuatro lecturas. El RMSSD diario se obtiene de datos ya sincronizados.
+3. En los ajustes del reloj elige «Usar datos reales» y comprueba el CCI, la fecha y la tarea recomendada. Vuelve a `/salud`, desconecta Google y verifica que el reloj conectado retira el plan real. El simulador sigue disponible.
+
+La línea base usa la mediana de la HRV y del pulso en reposo de al menos siete días emparejados de los 14 anteriores al día evaluado. El proxy de movimiento usa los pasos del día anterior a la lectura con `min(1, pasos / 10000)`. Ambos parámetros son decisiones de producto.
