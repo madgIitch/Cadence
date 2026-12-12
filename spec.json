@@ -172,7 +172,7 @@
       "sprint": 3,
       "title": "Sincronización en tiempo real y simulador biométrico",
       "description": "Canal en tiempo real entre companion app y smartwatch, más panel de control biométrico con presets (Descansado, Post-clase, Noche sin dormir, Estrés examen)",
-      "status": "pending",
+      "status": "spec_ready",
       "sdd": true,
       "priority": "must",
       "depends_on": [
@@ -185,16 +185,23 @@
       ],
       "tests": [],
       "acceptance": [
-        "Mover los sliders de HRV, pulso o sueño en el simulador actualiza el estado en Firestore (listeners en tiempo real) y dispara el recálculo inmediato en el reloj.",
-        "Incluye al menos 4 presets de un clic para probar transiciones bruscas durante el vídeo demo.",
-        "Si el reloj pierde conexión, conserva el último plan calculado y sincroniza los bloques completados al reconectar."
+        "Vincular una sesión web anónima conserva su UID y todas sus tareas. El reloj autenticado con la misma cuenta recibe sus tareas y lecturas. Una cuenta diferente no puede leer ni escribir esos documentos. Cambiar de cuenta no muestra el plan anterior ni reenvía sesiones bajo el UID nuevo.",
+        "En `/simulador`, aplicar cualquiera de los cuatro presets o mover HRV, pulso o sueño publica una lectura válida de origen `simulator`. Los diez cambios medidos en el escenario de emuladores actualizan el CCI y el plan renderizados en el reloj en menos de dos segundos cada uno. Tanto los valores mostrados como el orden del plan coinciden con el motor TS para los mismos datos e instante.",
+        "Tras recibir un plan válido, el reloj puede cerrarse y volver a abrirse sin conexión y sigue mostrando ese plan. Completar un bloque durante el corte muestra la sesión pendiente, incluso tras reiniciar. Al reconectar aparece una única sesión completada con el identificador original y el documento de la tarea queda intacto.",
+        "Si el reloj abre sin datos previos, distingue espera de lectura, cola vacía y falta de un bloque elegible. Si el servidor rechaza una escritura, el cliente afectado muestra el fallo y permite reintentar. Un documento rechazado nunca aparece como sincronizado."
       ],
       "scope": [
         "apps/web/**",
         "apps/wear/**",
-        "packages/shared/**"
+        "packages/shared/**",
+        "firebase/**",
+        ".env.example",
+        "README.md"
       ],
-      "spec_approved": false
+      "spec_approved": true,
+      "answers_hash": "sha256:a0a1c733c39f361c7d61a3d7ff92578c4a526b8a23929d6b2c4aed50f9b04254",
+      "approved_by": "pepe",
+      "approved_at": "2026-12-12T17:08:22.864Z"
     },
     {
       "id": "CAD-005",

@@ -107,3 +107,24 @@ Permitir pegar un temario, lista de deberes o apuntes en la companion app y divi
 - **edge_cases:** ok
 - **ui_states:** ok
 
+<!-- harness:CAD-004 -->
+## CAD-004 · Sincronización en tiempo real y simulador biométrico
+
+Canal en tiempo real entre companion app y smartwatch, más panel de control biométrico con presets (Descansado, Post-clase, Noche sin dormir, Estrés examen)
+
+### Scope aprobado
+
+  - `apps/web/**`
+  - `apps/wear/**`
+  - `packages/shared/**`
+  - `firebase/**`
+  - `.env.example`
+  - `README.md`
+
+### Contexto técnico
+
+- **data_model:** Cada bloque completado registra una sesión y conserva el estado de la tarea.
+- **external_contracts:** Firebase Auth y Firestore con demo reproducible en emuladores.
+- **edge_cases:** Última escritura confirmada para el simulador e identificador persistente para la sesión.
+- **ui_states:** Cuatro escenarios en la PWA y controles mínimos de sincronización y de bloque en el reloj.
+

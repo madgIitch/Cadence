@@ -68,3 +68,16 @@ Consecuencia: futuras features deben respetar este contrato salvo nuevo ADR.
 **2026-12-14 · Tareas: `urgent` y `difficulty` opcionales; el orden no se guarda** — `Task` gana `urgent?: boolean` y `difficulty?: number` (cambio aditivo). `planTasks` trata `urgent === true` como urgente aunque no haya deadline (urgencia numérica 1 si no hay deadline, y `PlannedItem.urgent` verdadero); sin esos campos su salida es idéntica a la de CAD-002, así que `CCI_MODEL_VERSION` y los fixtures no cambian. `difficulty` no entra en la prioridad: el planificador sigue usando solo `cognitiveLoad`. No existe orden manual persistido: «reordenar» es editar dificultad, duración, deadline o `urgent` y ver el plan recalculado. Si se quiere arrastrar y soltar, habrá que añadir un campo `order` y decidir cómo convive con el planificador.
 
 **2026-12-14 · Firestore: reglas de forma para `tasks` y Anonymous Auth en la web** — La web usa Firebase Anonymous Auth para que las reglas por `uid` se cumplan sin pantalla de registro (suposición a revisar cuando haya cuentas). Las reglas de Firestore se combinan con OR, así que la regla genérica `users/{uid}/{collection}/{rest=**}` excluye `tasks`; `users/{uid}/tasks/{taskId}` valida la forma (campos obligatorios y permitidos, `id` igual al del documento, `cognitiveLoad` y `status` válidos, `durationMin` entero 5–480, `difficulty` entero 1–10, `urgent` booleano). Las fechas se guardan como cadenas ISO-8601 UTC, igual que en los modelos. Efecto: un documento antiguo con campos extra se rechaza al reescribirlo (no al leerlo). La web ignora al leer los documentos que no cumplen `Task`. No se conecta al emulador desde el navegador todavía.
+
+<!-- harness:CAD-004 -->
+## 2026-12-12 · CAD-004 aprobado
+
+Contexto: se aprobó el spec `CAD-004` (Sincronización en tiempo real y simulador biométrico).
+
+Decisiones registradas:
+
+- **auth_secrets:** Vínculo de la sesión anónima por correo y contraseña. Todos los datos se aíslan por UID.
+- **rollback_compat:** Compatibilidad con tareas y cuentas existentes, sin migración.
+- **tests:** Diez cambios con latencia inferior a 2 s, paridad del motor, aislamiento y reconexión.
+
+Consecuencia: futuras features deben respetar este contrato salvo nuevo ADR.
