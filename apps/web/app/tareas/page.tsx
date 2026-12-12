@@ -23,7 +23,21 @@ const EXAMPLE = "Matemáticas:\n- Estudiar el tema 4 de derivadas\n- Resolver lo
 
 export default function TareasPage() {
   const [uid, setUid] = useState<string | undefined>();
+  const [accountRevision, setAccountRevision] = useState(0);
   const [authError, setAuthError] = useState<string | undefined>();
+  const previousUid = useRef<string | undefined>(undefined);
+  useEffect(() => watchUid((nextUid) => {
+    if (previousUid.current !== undefined && previousUid.current !== nextUid) {
+      setAccountRevision((value) => value + 1);
+    }
+    previousUid.current = nextUid;
+    setUid(nextUid);
+    setAuthError(undefined);
+  }, (e) => setAuthError(e.message)), []);
+  return <Tareas key={accountRevision} uid={uid} authError={authError} />;
+}
+
+function Tareas({ uid, authError }: { uid?: string; authError?: string }) {
   const [repo, setRepo] = useState<TaskRepository | undefined>();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loadError, setLoadError] = useState<string | undefined>();
@@ -37,8 +51,6 @@ export default function TareasPage() {
   const [showErrors, setShowErrors] = useState(false);
   const keyCounter = useRef(0);
   const newKey = () => `row-${(keyCounter.current += 1)}`;
-
-  useEffect(() => watchUid(setUid, (e) => setAuthError(e.message)), []);
 
   useEffect(() => {
     if (uid === undefined) return;

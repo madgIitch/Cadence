@@ -10,13 +10,13 @@ La PWA permite editar y borrar las tareas guardadas. En el prototipo actual, ord
 
 ## App del reloj para seguir el bloque
 
-La experiencia prevista en Wear OS muestra de un vistazo el estado de energía, la tarea recomendada y su duración. El diseño propone una acción principal por pantalla, como iniciar o completar un bloque. El prototipo actual muestra la pantalla inicial de Cadence.
+Wear OS muestra el estado de energía, la tarea recomendada y su duración. Cada pantalla ofrece una acción principal, como iniciar o completar un bloque. El reloj conserva el último plan si pierde la conexión y envía el bloque completado al reconectar.
 
 ## Cómo se adapta el plan
 
 El motor de Cadence ya calcula un Índice de Capacidad Cognitiva (CCI) de 0 a 100 a partir de la variabilidad de la frecuencia cardíaca, el pulso, el sueño y el movimiento. Es un indicador orientativo para planificar el estudio, sin finalidad diagnóstica. Según el resultado, el planificador puede sugerir un bloque exigente, uno más ligero o una pausa.
 
-La siguiente fase prevé sincronizar las tareas, las lecturas y las sesiones mediante Firebase con la misma cuenta en ambos dispositivos. Un simulador en la PWA permitirá probar cómo cambia la recomendación del reloj con escenarios como «Descansado» o «Noche sin dormir». La lectura desde sensores reales sigue prevista para una fase posterior.
+La PWA y el reloj sincronizan las tareas, las lecturas y las sesiones mediante Firebase con la misma cuenta. El simulador de la PWA permite probar cómo cambia la recomendación del reloj con escenarios como «Descansado» o «Noche sin dormir». La lectura desde sensores reales sigue prevista para una fase posterior.
 
 ## Referencias
 

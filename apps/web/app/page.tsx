@@ -4,6 +4,7 @@ export default function Home() {
       <div style={{ display: "grid", gap: 16, justifyItems: "center" }}>
         <h1>Cadence</h1>
         <a href="/tareas" style={{ color: "#fff", padding: "12px 18px", border: "1px solid #fff", borderRadius: 8 }}>Mis tareas</a>
+        <a href="/simulador" style={{ color: "#fff", padding: "12px 18px", border: "1px solid #fff", borderRadius: 8 }}>Simulador</a>
       </div>
     </main>
   );

@@ -36,6 +36,39 @@ El APK de debug queda en `apps/wear/app/build/outputs/apk/debug/wear-debug.apk`.
 
 Copia `.env.example` a `.env` y rellena los valores. `.env`, `google-services.json` y los JSON de cuentas de servicio están en `.gitignore`: nunca se suben.
 
+## Demo de sincronización con emuladores
+
+Arranca los emuladores de Firebase desde la raíz.
+
+```bash
+corepack pnpm --filter @cadence/firebase exec firebase emulators:start --only auth,firestore --project demo-cadence
+```
+
+Configura la PWA con estas variables en `apps/web/.env.local` y arranca `corepack pnpm --filter @cadence/web dev`.
+
+```dotenv
+NEXT_PUBLIC_FIREBASE_EMULATORS=true
+NEXT_PUBLIC_FIREBASE_API_KEY=demo-cadence-key
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=localhost
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-cadence
+NEXT_PUBLIC_FIREBASE_APP_ID=1:123:web:cadence
+```
+
+Crea un dispositivo virtual Wear OS (API 35), arráncalo e instala la compilación local del reloj. Android Emulator usa `10.0.2.2` para acceder a los puertos 9099 y 8080 de la máquina anfitriona.
+
+```bash
+(cd apps/wear && ./gradlew :wear:assembleDebug -PcadenceFirebaseEmulators=true)
+adb install -r apps/wear/app/build/outputs/apk/debug/wear-debug.apk
+```
+
+1. En `/tareas`, guarda algunas tareas con distintas cargas. Abre `/simulador` y vincula la sesión actual con correo y contraseña de prueba. En el reloj, entra con esa misma cuenta.
+2. Aplica escenarios y ajusta los controles. Para medir diez cambios consecutivos tras conectar el reloj, empareja por ID cada evento `CADENCE_APPLIED` de la consola del navegador con `CADENCE_RENDERED` de `adb logcat -s CadenceSync:I`. Ambas marcas son milisegundos Unix. Mide el desfase del reloj comparando `adb shell date +%s%3N` con el punto medio entre las marcas del anfitrión antes y después de esa llamada. El log del reloj incluye el CCI y los IDs de las tareas en orden.
+3. Con un plan válido, corta la red del reloj y reinicia la app. Inicia o completa un bloque y reinicia de nuevo para comprobar el estado pendiente. Reconecta y comprueba que Firestore contiene una única sesión con el mismo ID y que la tarea conserva su estado.
+
+Para verificar la paridad del planificador con los fixtures compartidos, ejecuta `(cd apps/wear && ./gradlew :wear:testDebugUnitTest)`.
+
+Para usar un proyecto Firebase real, habilita los proveedores Anónimo y Correo/Contraseña y registra la app Android `app.cadence.wear`. Compila el reloj con las propiedades Gradle `cadenceFirebaseProjectId`, `cadenceFirebaseAppId` y `cadenceFirebaseApiKey` del proyecto. Usa la configuración web del mismo proyecto en la PWA.
+
 ## Modelos compartidos
 
 `packages/shared` es la fuente de verdad (Zod). `corepack pnpm build` genera el JSON Schema en `packages/shared/schema/`. Los data classes de Kotlin (`apps/wear/.../model/Models.kt`) se mantienen a mano; un test de contrato falla si divergen del esquema.

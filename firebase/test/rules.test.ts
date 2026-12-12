@@ -135,3 +135,36 @@ describe("firestore.rules: forma de las tareas (CAD-003)", () => {
     });
   });
 });
+
+describe("CAD-004: lectura simulada y sesiones por UID", () => {
+  const reading = {
+    id: "update-1", capturedAt: NOW, source: "simulator", hrvRmssdMs: 42, heartRateBpm: 75,
+    sleepMinutes: 390, movementLevel: 0.2,
+  };
+
+  it("admite las escrituras propias y aísla tareas, lecturas y sesiones de la otra cuenta", async () => {
+    const alice = env.authenticatedContext("alice").firestore();
+    const bob = env.authenticatedContext("bob").firestore();
+    const path = "users/alice/readings/simulator";
+    const session = "users/alice/sessions/s1";
+    await assertSucceeds(alice.doc(path).set(reading));
+    await assertSucceeds(alice.doc(path).set({ ...reading, id: "update-2", sleepMinutes: 0 }));
+    await assertSucceeds(alice.collection("users/alice/readings").get());
+    await assertSucceeds(alice.doc(session).set({ id: "s1", taskId: "t1", status: "completed" }));
+    await assertFails(bob.doc(path).get());
+    await assertFails(bob.collection("users/alice/readings").get());
+    await assertFails(bob.doc(path).set(reading));
+    await assertFails(bob.doc(session).get());
+    await assertFails(bob.doc(session).set({ id: "s1", taskId: "t1", status: "completed" }));
+    await assertSucceeds(bob.doc("users/bob/readings/simulator").set(reading));
+  });
+
+  it.each([
+    { hrvRmssdMs: 1.5 }, { heartRateBpm: 221 }, { sleepMinutes: -1 }, { movementLevel: 1.1 },
+    { capturedAt: "ayer" }, { id: "" }, { source: "sensor" }, { unexpected: true },
+  ])("rechaza lecturas inválidas en el documento reservado (%j)", async (patch) => {
+    const alice = env.authenticatedContext("alice").firestore();
+    await assertFails(alice.doc("users/alice/readings/simulator").set({ ...reading, ...patch }));
+    await assertSucceeds(alice.doc("users/alice/readings/otro").set({ source: "sensor", heartRateBpm: 70 }));
+  });
+});

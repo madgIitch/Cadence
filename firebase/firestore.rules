@@ -29,7 +29,30 @@ service cloud.firestore {
       allow create, update: if isOwner(uid) && isTask(request.resource.data, taskId);
     }
 
-    match /users/{uid}/{collection}/{rest=**} {
+    function isSimulatorReading(d) {
+      return d.keys().hasAll(['id', 'capturedAt', 'source', 'hrvRmssdMs', 'heartRateBpm', 'sleepMinutes', 'movementLevel'])
+        && d.keys().hasOnly(['id', 'capturedAt', 'source', 'hrvRmssdMs', 'heartRateBpm', 'sleepMinutes', 'movementLevel'])
+        && d.id is string && d.id.size() > 0
+        && d.capturedAt is string && d.capturedAt.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]+)?Z')
+        && d.source == 'simulator'
+        && d.hrvRmssdMs is int && d.hrvRmssdMs >= 1 && d.hrvRmssdMs <= 150
+        && d.heartRateBpm is int && d.heartRateBpm >= 30 && d.heartRateBpm <= 220
+        && d.sleepMinutes is int && d.sleepMinutes >= 0 && d.sleepMinutes <= 1440
+        && d.movementLevel is number && d.movementLevel >= 0 && d.movementLevel <= 1;
+    }
+
+    match /users/{uid}/readings/simulator {
+      allow delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && isSimulatorReading(request.resource.data);
+    }
+
+    match /users/{uid}/{collection}/{documentId} {
+      allow read: if isOwner(uid) && collection != 'tasks';
+      allow write: if isOwner(uid) && collection != 'tasks'
+        && !(collection == 'readings' && documentId == 'simulator');
+    }
+
+    match /users/{uid}/{collection}/{documentId}/{subcollection}/{rest=**} {
       allow read, write: if isOwner(uid) && collection != 'tasks';
     }
   }

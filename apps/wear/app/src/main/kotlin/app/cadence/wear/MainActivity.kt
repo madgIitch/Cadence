@@ -1,30 +1,314 @@
 package app.cadence.wear
 
 import android.os.Bundle
+import android.util.Log
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.wear.compose.material.Chip
+import androidx.wear.compose.material.ChipDefaults
 import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.Text
+import app.cadence.wear.sync.Delivery
+import app.cadence.wear.sync.Energy
+import app.cadence.wear.sync.WatchSync
+import app.cadence.wear.sync.computePlan
+import app.cadence.wear.sync.firebase
+import java.time.Instant
+import kotlinx.coroutines.delay
+
+private val Light = Color(0xFFF5F5F0)
+private val Muted = Color(0xFFC9CCD6)
+private val Blue = Color(0xFF7FA0FF)
+private val Amber = Color(0xFFF2A65A)
 
 class MainActivity : ComponentActivity() {
+    private var sync: WatchSync? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Esqueleto de CAD-001: la pantalla real (reloj de foco único) llega con CAD-006.
+        sync = firebase(this)?.let { (auth, store) -> WatchSync(applicationContext, auth, store) }
+        if (BuildConfig.FIREBASE_EMULATORS) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
         setContent {
             MaterialTheme {
-                Box(
-                    modifier = Modifier.fillMaxSize().background(Color.Black),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text("Cadence")
+                val model = sync
+                if (model == null) {
+                    WatchFace { Text("Configura Firebase para conectar el reloj.", color = Light, textAlign = TextAlign.Center) }
+                } else {
+                    Watch(model)
                 }
             }
+        }
+    }
+
+    override fun onDestroy() {
+        sync?.close()
+        super.onDestroy()
+    }
+}
+
+@Composable
+private fun Watch(model: WatchSync) {
+    val uid = model.uid
+    var showAccount by remember(uid) { mutableStateOf(false) }
+    if (uid == null) {
+        SignIn(model)
+        return
+    }
+
+    BackHandler(enabled = showAccount) { showAccount = false }
+    if (showAccount) {
+        WatchFace {
+            Text("Cuenta del reloj", color = Light, fontSize = 17.sp)
+            Action("Cerrar sesión", onClick = model::signOut)
+            Text("Volver", color = Blue, modifier = Modifier.clickable { showAccount = false }.padding(6.dp))
+        }
+        return
+    }
+
+    val cached = model.cached
+    val reading = cached.reading
+    val tasks = cached.tasks
+    val plan = remember(reading, tasks) {
+        if (reading != null && tasks != null) computePlan(reading, tasks, Instant.parse(reading.capturedAt)) else null
+    }
+    val next = plan?.blocks?.firstOrNull { !it.deferred }
+    val block = cached.block
+    val energyColor = if (plan?.energy == Energy.RECOVERY) Amber else Blue
+    val syncLabel = when {
+        model.syncError -> "Fallo de sincronización"
+        !model.online -> "Sin conexión"
+        else -> "Conectado"
+    }
+    val ring = when (block?.delivery) {
+        Delivery.CONFIRMED -> 1f
+        else -> (plan?.cci ?: 0) / 100f
+    }
+
+    // Antes de registrar la latencia se dibuja la composición que contiene este plan.
+    val drawMarker = remember(reading?.id, plan, uid) { DrawMarker() }
+    val instrumentation = if (BuildConfig.FIREBASE_EMULATORS && reading != null && plan != null) {
+        Modifier.drawWithContent {
+            drawContent()
+            if (!drawMarker.logged) {
+                drawMarker.logged = true
+                val order = plan.blocks.joinToString(",") { it.task.id }
+                Log.i("CadenceSync", "CADENCE_RENDERED ${reading.id} ${System.currentTimeMillis()} ${plan.cci} $order")
+            }
+        }
+    } else Modifier
+
+    WatchFace(instrumentation, ring, energyColor) {
+        Text(
+            syncLabel, color = Muted, fontSize = 11.sp,
+            modifier = Modifier.clickable { if (model.syncError) model.retrySync() else showAccount = true }
+                .semantics { contentDescription = if (model.syncError) "Reintentar sincronización" else "Cuenta: $syncLabel" }
+                .padding(3.dp),
+        )
+        if (model.localError) Text("No se pudo guardar en el reloj", color = Amber, fontSize = 12.sp)
+        when (block?.delivery) {
+            Delivery.ACTIVE -> {
+                Text(block.subject, color = Muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Timer(block.session.startedAt, block.session.plannedMin)
+                Action("Completar", color = Light, onClick = model::complete)
+            }
+            Delivery.PENDING -> {
+                Heading("Bloque completado")
+                Text("Pendiente de envío", color = Amber, fontSize = 13.sp)
+            }
+            Delivery.REJECTED -> {
+                Heading("No se pudo enviar")
+                Action("Reintentar", onClick = model::retryBlock)
+            }
+            Delivery.CONFIRMED -> {
+                Heading("Bloque completado")
+                Text("${block.session.plannedMin} min · Sesión sincronizada", color = Muted, fontSize = 12.sp)
+                Action("Siguiente", onClick = model::acknowledge)
+            }
+            null -> {
+                if (plan != null) Text("Energía ${plan.cci}", color = energyColor, fontSize = 13.sp)
+                when {
+                    reading == null -> Heading("Esperando al simulador")
+                    plan == null -> Heading("Esperando tareas")
+                    plan.blocks.isEmpty() -> Heading("Sin tareas pendientes")
+                    next != null -> {
+                        Text("Siguiente bloque", color = Muted, fontSize = 11.sp)
+                        Heading(next.task.title)
+                        Text("${next.task.subject} · ${next.minutes} min", color = Muted, fontSize = 12.sp,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Action("Iniciar", onClick = { model.start(next) })
+                    }
+                    else -> {
+                        Heading("Tareas aplazadas")
+                        if (plan.energy == Energy.RECOVERY) {
+                            Text(if (plan.cci < 20) "Respiración guiada · 5 min" else "Pausa · 15 min",
+                                color = energyColor, fontSize = 12.sp, textAlign = TextAlign.Center)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private class DrawMarker(var logged: Boolean = false)
+
+@Composable
+private fun WatchFace(
+    modifier: Modifier = Modifier,
+    progress: Float = 0f,
+    accent: Color = Blue,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        modifier.fillMaxSize().background(Color.Black).drawWithContent {
+            val width = 4.dp.toPx()
+            val diameter = size.minDimension - 5 * width
+            val top = Offset((size.width - diameter) / 2, (size.height - diameter) / 2)
+            val bounds = Size(diameter, diameter)
+            val style = Stroke(width = width, cap = StrokeCap.Round)
+            drawArc(Color(0xFF23262E), -90f, 360f, false, top, bounds, style = style)
+            if (progress > 0) drawArc(accent, -90f, 360f * progress, false, top, bounds, style = style)
+            drawContent()
+        },
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 35.dp, vertical = 23.dp).verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) { content() }
+    }
+}
+
+@Composable
+private fun Heading(value: String) {
+    Text(value, color = Light, fontSize = 18.sp, textAlign = TextAlign.Center,
+        maxLines = 2, overflow = TextOverflow.Ellipsis)
+}
+
+@Composable
+private fun Action(label: String, color: Color = Blue, enabled: Boolean = true, onClick: () -> Unit) {
+    Chip(
+        onClick = onClick,
+        enabled = enabled,
+        label = { Text(label, fontSize = 14.sp) },
+        colors = ChipDefaults.chipColors(backgroundColor = color, contentColor = Color(0xFF0B0D12)),
+    )
+}
+
+@Composable
+private fun Timer(startedAt: String, minutes: Int) {
+    val end = remember(startedAt, minutes) { Instant.parse(startedAt).epochSecond + minutes * 60L }
+    var now by remember(startedAt) { mutableLongStateOf(Instant.now().epochSecond) }
+    LaunchedEffect(end) {
+        while (now < end) {
+            delay(500)
+            now = Instant.now().epochSecond
+        }
+    }
+    val remaining = (end - now).coerceIn(0, minutes * 60L)
+    Text("${remaining / 60}:${(remaining % 60).toString().padStart(2, '0')}", color = Light, fontSize = 36.sp)
+    Text("quedan de $minutes min", color = Muted, fontSize = 11.sp)
+}
+
+@Composable
+private fun SignIn(model: WatchSync) {
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var enterPassword by remember { mutableStateOf(false) }
+    val focusManager = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    val advance = {
+        focusManager.clearFocus()
+        keyboard?.hide()
+        enterPassword = true
+    }
+    val submit = {
+        if (password.isNotEmpty() && !model.signingIn) {
+            keyboard?.hide()
+            focusManager.clearFocus()
+            model.signIn(email, password)
+        }
+    }
+    BackHandler(enabled = enterPassword && !model.signingIn) { enterPassword = false }
+    WatchFace {
+        Heading("Cuenta del reloj")
+        val label = if (enterPassword) "Contraseña" else "Correo"
+        val value = if (enterPassword) password else email
+        BasicTextField(
+            value = value,
+            onValueChange = { if (enterPassword) password = it else email = it },
+            modifier = Modifier.semantics { contentDescription = label },
+            enabled = !model.signingIn,
+            textStyle = TextStyle(color = Light, fontSize = 15.sp),
+            cursorBrush = SolidColor(Blue),
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(
+                keyboardType = if (enterPassword) KeyboardType.Password else KeyboardType.Email,
+                imeAction = if (enterPassword) ImeAction.Done else ImeAction.Next,
+            ),
+            keyboardActions = KeyboardActions(
+                onNext = { if (email.isNotBlank()) advance() },
+                onDone = { submit() },
+            ),
+            visualTransformation = if (enterPassword) PasswordVisualTransformation() else VisualTransformation.None,
+            decorationBox = { field ->
+                Box(Modifier.background(Color(0xFF23262E)).padding(8.dp)) {
+                    if (value.isEmpty()) Text(label, color = Muted, fontSize = 15.sp)
+                    field()
+                }
+            },
+        )
+        if (model.authError) Text("Revisa tus datos de acceso", color = Amber, fontSize = 12.sp)
+        if (enterPassword) {
+            Action(if (model.signingIn) "Conectando…" else "Entrar", enabled = password.isNotEmpty() && !model.signingIn, onClick = submit)
+        } else {
+            Action("Continuar", enabled = email.isNotBlank(), onClick = advance)
         }
     }
 }

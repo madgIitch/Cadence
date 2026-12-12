@@ -16,6 +16,13 @@
 - **edge_cases:** Última escritura confirmada para el simulador e identificador persistente para la sesión.
 - **ui_states:** Cuatro escenarios en la PWA y controles mínimos de sincronización y de bloque en el reloj.
 
+La PWA y el reloj usan `capturedAt` de la última lectura confirmada como instante de evaluación del plan. El reloj guarda las últimas tareas, la lectura válida y el estado del bloque por UID para reconstruirlos al reiniciar.
+
+## Referencias visuales
+
+- PWA. La composición del panel toma como referencia la maqueta [Simulador](../../docs/diseno/pantallas-pwa-wearos.html#PWA-Simulador). El selector ofrece los cuatro escenarios del spec y los ajustes se publican al interactuar con los controles.
+- Wear OS. El anillo, la jerarquía y las acciones principales siguen las maquetas de [siguiente bloque](../../docs/diseno/pantallas-pwa-wearos.html#Reloj-Inicio), [bloque en curso](../../docs/diseno/pantallas-pwa-wearos.html#Reloj-Bloque), [bloque completado](../../docs/diseno/pantallas-pwa-wearos.html#Reloj-Completado) y [energía baja](../../docs/diseno/pantallas-pwa-wearos.html#Reloj-Pausa).
+
 ## Decisiones de la entrevista
 
 - **data_model:** Confirmado por el desarrollador. Usar `users/{uid}/readings/simulator` para la última lectura simulada, `users/{uid}/tasks/{taskId}` para las tareas existentes y `users/{uid}/sessions/{sessionId}` para el registro de cada bloque. Completar un bloque registra una `StudySession` como `completed` y conserva el estado de la tarea, que puede requerir más bloques. Calcular el CCI y el plan en el reloj con un port Kotlin que reproduzca CAD-002. El motor TS sigue siendo la referencia.
