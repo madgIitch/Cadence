@@ -1,0 +1,327 @@
+{
+  "project": "Cadence",
+  "description": "Smartwatch app for students that estimates real-time cognitive capacity from biometric signals (HRV, heart rate, sleep, and movement) and dynamically organizes study blocks into high-load, medium, or mechanical tasks, featuring AI syllabus breakdown, haptic focus sessions, and a deterministic biometric simulator.",
+  "target_version": "1.0.0",
+  "stack": {
+    "wearable": "Wear OS (Kotlin + Jetpack Compose for Wear OS + Health Services) or watchOS (SwiftUI + HealthKit)",
+    "companion_web": "Next.js / React + TypeScript",
+    "backend": "Supabase (PostgreSQL + Auth + Realtime)",
+    "ai_classifier": "LLM API (syllabus decomposition, cognitive-load tagging, and schedule adaptation)"
+  },
+  "rules": {
+    "one_feature_at_a_time": true,
+    "require_tests_to_close": true,
+    "require_approved_spec_to_implement": true,
+    "valid_status": [
+      "pending",
+      "spec_ready",
+      "in_progress",
+      "review_pending",
+      "done",
+      "blocked",
+      "postponed"
+    ],
+    "sdd_required_when": "feature tiene \"sdd\": true",
+    "max_attempts": 3
+  },
+  "constraints": [
+    "No es un dispositivo médico ni diagnostica patologías o trastornos; las métricas son orientativas para organización de estudio.",
+    "Los datos biométricos se tratan con consentimiento explícito y minimización; en el MVP debe funcionar sin hardware físico mediante un simulador biométrico determinista.",
+    "La pantalla del reloj debe priorizar una única acción principal por vista, alto contraste OLED y retroalimentación háptica suave.",
+    "Todo el código y assets deben iniciarse y completarse dentro de la ventana del hackathon (10–17 de diciembre de 2026)."
+  ],
+  "features": [
+    {
+      "id": "CAD-001",
+      "name": "fundacion-monorepo-y-ci",
+      "sprint": 0,
+      "title": "Fundación técnica, monorepo y esquema base",
+      "description": "Configurar estructura del repositorio (apps/wear, apps/web, packages/shared), variables de entorno, linting, typecheck y tablas iniciales",
+      "status": "spec_ready",
+      "sdd": true,
+      "priority": "must",
+      "depends_on": [],
+      "acceptance_criteria": [
+        "Entorno arranca en local sin errores de compilación ni tipos",
+        "Esquema de tareas, sesiones y snapshots biométricos definido",
+        "Secretos fuera del repositorio"
+      ],
+      "tests": [],
+      "acceptance": [
+        "Los comandos de build, lint y test pasan desde un clon limpio.",
+        "Existen modelos compartidos para tareas (título, asignatura, duración, carga cognitiva, deadline, estado), sesiones de estudio y lecturas biométricas.",
+        "`.env` está en `.gitignore` y `.env.example` documenta todas las variables requeridas."
+      ],
+      "scope": [
+        "apps/wear/**",
+        "apps/web/**",
+        "packages/shared/**",
+        "supabase/**",
+        ".env.example",
+        "README.md"
+      ],
+      "spec_approved": true
+    },
+    {
+      "id": "CAD-002",
+      "name": "motor-cci-y-reordenamiento",
+      "sprint": 1,
+      "title": "Motor del Índice de Capacidad Cognitiva (CCI) y planificador",
+      "description": "Algoritmo determinista que calcula el CCI (0–100) a partir de HRV, pulso en reposo, horas de sueño y tiempo sedentario, y reordena la cola de tareas",
+      "status": "pending",
+      "sdd": true,
+      "priority": "must",
+      "depends_on": [
+        "CAD-001"
+      ],
+      "acceptance_criteria": [
+        "Cálculo reproducible de zonas Verde, Ámbar y Rojo",
+        "Priorización equilibrada entre carga cognitiva y urgencia de entrega",
+        "Batería de tests unitarios sobre escenarios biométricos"
+      ],
+      "tests": [],
+      "acceptance": [
+        "El motor devuelve un CCI entre 0 y 100, el estado de energía (Peak, Maintenance, Recovery) y la duración recomendada de bloque (45, 25 o 0 min).",
+        "En estado Maintenance (Ámbar) filtra tareas de alta carga y promueve tareas mecánicas o medias sin eliminar las pendientes.",
+        "En estado Recovery (Rojo) congela bloques de estudio y propone descanso o respiración guiada."
+      ],
+      "scope": [
+        "packages/shared/**",
+        "supabase/**"
+      ],
+      "spec_approved": false
+    },
+    {
+      "id": "CAD-003",
+      "name": "clasificador-ia-y-desglose-temarios",
+      "sprint": 2,
+      "title": "Desglose de temarios y etiquetado automático con IA",
+      "description": "Permitir pegar un temario, lista de deberes o apuntes en la companion app y dividirlos automáticamente en micro-bloques etiquetados por carga cognitiva",
+      "status": "pending",
+      "sdd": true,
+      "priority": "must",
+      "depends_on": [
+        "CAD-002"
+      ],
+      "acceptance_criteria": [
+        "Conversión de texto libre o syllabus en tareas atómicas con duración y carga",
+        "Fallback heurístico local si la API del LLM tarda o falla",
+        "Edición manual rápida de etiquetas y tiempos"
+      ],
+      "tests": [],
+      "acceptance": [
+        "Al introducir una lista de tareas o fragmento de programa académico, la app genera bloques accionables de 15 a 45 minutos clasificados en high, medium o mechanical.",
+        "Si la llamada al LLM falla o supera el timeout, un clasificador por palabras clave asigna carga y duración sin bloquear al usuario.",
+        "El estudiante puede reordenar, editar o marcar tareas como urgentes desde la web."
+      ],
+      "scope": [
+        "apps/web/**",
+        "packages/shared/**"
+      ],
+      "spec_approved": false
+    },
+    {
+      "id": "CAD-004",
+      "name": "sincronizacion-realtime-y-simulador",
+      "sprint": 3,
+      "title": "Sincronización en tiempo real y simulador biométrico",
+      "description": "Canal en tiempo real entre companion app y smartwatch, más panel de control biométrico con presets (Descansado, Post-clase, Noche sin dormir, Estrés examen)",
+      "status": "pending",
+      "sdd": true,
+      "priority": "must",
+      "depends_on": [
+        "CAD-002"
+      ],
+      "acceptance_criteria": [
+        "Latencia inferior a 2 segundos entre cambio biométrico y actualización en reloj",
+        "Presets de escenario listos para demostración en vivo",
+        "Modo offline con caché local de la cola actual en el reloj"
+      ],
+      "tests": [],
+      "acceptance": [
+        "Mover los sliders de HRV, pulso o sueño en el simulador actualiza el estado en Supabase/Realtime y dispara el recálculo inmediato en el reloj.",
+        "Incluye al menos 4 presets de un clic para probar transiciones bruscas durante el vídeo demo.",
+        "Si el reloj pierde conexión, conserva el último plan calculado y sincroniza los bloques completados al reconectar."
+      ],
+      "scope": [
+        "apps/web/**",
+        "apps/wear/**",
+        "packages/shared/**"
+      ],
+      "spec_approved": false
+    },
+    {
+      "id": "CAD-005",
+      "name": "sensores-nativos-y-calibracion-baseline",
+      "sprint": 4,
+      "title": "Lectura de sensores nativos y calibración de línea base",
+      "description": "Integrar Health Services (Wear OS) o HealthKit (watchOS) para leer pulso/HRV reales y calcular desviaciones respecto a la línea base personal del estudiante",
+      "status": "pending",
+      "sdd": true,
+      "priority": "should",
+      "depends_on": [
+        "CAD-004"
+      ],
+      "acceptance_criteria": [
+        "Lectura de sensores reales con manejo limpio de permisos",
+        "Conmutador transparente entre sensores reales y modo simulador",
+        "Cálculo relativo a la media personal del usuario"
+      ],
+      "tests": [],
+      "acceptance": [
+        "La app solicita permisos de biometría de forma clara y degrada sin errores si el dispositivo o emulador no tiene sensores activos.",
+        "El usuario puede alternar entre modo Sensor Real y modo Simulador desde ajustes.",
+        "El CCI evalúa la caída de HRV y subida de pulso respecto a la línea base configurada del estudiante."
+      ],
+      "scope": [
+        "apps/wear/**",
+        "packages/shared/**"
+      ],
+      "spec_approved": false
+    },
+    {
+      "id": "CAD-006",
+      "name": "ui-reloj-foco-unico",
+      "sprint": 5,
+      "title": "Interfaz principal de smartwatch (One-Action-at-a-Time)",
+      "description": "Diseñar las pantallas circulares/rectangulares de alto contraste: anillo de capacidad cognitiva, tarjeta de bloque activo y acciones rápidas sin listas largas",
+      "status": "pending",
+      "sdd": true,
+      "priority": "must",
+      "depends_on": [
+        "CAD-004"
+      ],
+      "acceptance_criteria": [
+        "Legibilidad inmediata de un vistazo en pantalla pequeña",
+        "Cambio visual claro por estado (Verde, Ámbar, Rojo)",
+        "Cero listas interminables en la muñeca"
+      ],
+      "tests": [],
+      "acceptance": [
+        "La pantalla principal muestra únicamente el anillo de CCI, el título de la tarea óptima actual, su duración y nivel de carga.",
+        "Permite iniciar sesión, marcar como completada o pedir una alternativa más ligera con un solo toque.",
+        "La paleta y tipografía respetan contraste alto sobre fondo negro puro."
+      ],
+      "scope": [
+        "apps/wear/**"
+      ],
+      "spec_approved": false
+    },
+    {
+      "id": "CAD-007",
+      "name": "sesion-haptica-y-deteccion-bloqueo",
+      "sprint": 6,
+      "title": "Temporizador de estudio, háptica y detección de bloqueo",
+      "description": "Cronómetro de bloque activo en el reloj que detecta picos de estrés o sedentarismo prolongado y ofrece respiración guiada háptica o cambio de tarea",
+      "status": "pending",
+      "sdd": true,
+      "priority": "must",
+      "depends_on": [
+        "CAD-006"
+      ],
+      "acceptance_criteria": [
+        "Patrones hápticos diferenciados para inicio, pausa y alerta de fatiga",
+        "Detector de pico de estrés intra-sesión con sugerencia de downgrade",
+        "Guía de respiración de 2 minutos con animación y vibración"
+      ],
+      "tests": [],
+      "acceptance": [
+        "Durante una sesión activa, si el CCI cae a Ámbar o Rojo, el reloj emite una vibración suave y sugiere cambiar a una tarea mecánica o tomar un descanso.",
+        "La pantalla de recuperación guía un ciclo de respiración (inhalar/sostener/exhalar) sincronizado con pulsos hápticos sin obligar a mirar la pantalla.",
+        "Al finalizar un bloque, registra la duración real y el estado biométrico resultante."
+      ],
+      "scope": [
+        "apps/wear/**",
+        "packages/shared/**"
+      ],
+      "spec_approved": false
+    },
+    {
+      "id": "CAD-008",
+      "name": "complicacion-esfera-y-tile-rapido",
+      "sprint": 7,
+      "title": "Complicación de esfera (Watch Face) y Tile de acceso rápido",
+      "description": "Exponer el índice CCI y el tiempo restante del bloque en la esfera principal del reloj y añadir un Tile/Widget de inicio rápido",
+      "status": "pending",
+      "sdd": true,
+      "priority": "should",
+      "depends_on": [
+        "CAD-006"
+      ],
+      "acceptance_criteria": [
+        "Complicación actualiza el porcentaje de batería cognitiva en la esfera",
+        "Tile permite ver la siguiente tarea e iniciarla sin abrir el cajón de apps"
+      ],
+      "tests": [],
+      "acceptance": [
+        "La complicación muestra el valor numérico y arco de progreso del CCI en tiempo real.",
+        "El Tile/Widget muestra la tarea recomendada actual y un botón directo para arrancar el temporizador."
+      ],
+      "scope": [
+        "apps/wear/**"
+      ],
+      "spec_approved": false
+    },
+    {
+      "id": "CAD-009",
+      "name": "analitica-energia-y-franjas-optimas",
+      "sprint": 8,
+      "title": "Analítica de rendimiento y mapa de franjas cognitivas",
+      "description": "Vista en la companion web con historial de bloques completados, correlación energía-productividad y detección de mejores horas de estudio",
+      "status": "pending",
+      "sdd": true,
+      "priority": "should",
+      "depends_on": [
+        "CAD-007"
+      ],
+      "acceptance_criteria": [
+        "Gráfico claro de CCI frente a bloques completados por franja horaria",
+        "Datos de ejemplo precargados para visualización inmediata del jurado",
+        "Recomendación accionable de ventana óptima de estudio"
+      ],
+      "tests": [],
+      "acceptance": [
+        "La web muestra una línea temporal de la jornada con niveles de energía y tareas completadas en cada tramo.",
+        "Identifica la franja con mayor tasa de éxito en tareas de alta carga y sugiere reservarla para asignaturas difíciles.",
+        "Incluye un botón para cargar una semana simulada de estudiante en época de exámenes."
+      ],
+      "scope": [
+        "apps/web/**",
+        "packages/shared/**"
+      ],
+      "spec_approved": false
+    },
+    {
+      "id": "CAD-010",
+      "name": "pulido-e2e-video-demo-y-devpost",
+      "sprint": 9,
+      "title": "Pruebas E2E, vídeo demo de 3 minutos y entrega en Devpost",
+      "description": "Validar flujo completo de extremo a extremo, grabar demo dividida (reloj + simulador + web), documentar arquitectura y enviar en Ryze Hacks",
+      "status": "pending",
+      "sdd": true,
+      "priority": "must",
+      "depends_on": [
+        "CAD-007",
+        "CAD-009"
+      ],
+      "acceptance_criteria": [
+        "Cero errores críticos en consola o emulador durante la demo",
+        "Vídeo de hasta 3 minutos subido y enlazado",
+        "Envío completo en Devpost con Ryze Submission ID antes del 17 de diciembre a las 23:45 PST"
+      ],
+      "tests": [],
+      "acceptance": [
+        "El vídeo muestra el problema real, el desglose de un temario con IA, la reacción en vivo del reloj al simular estrés/fatiga y la vista de analítica.",
+        "El repositorio público incluye README con instrucciones claras, arquitectura y listado completo de herramientas, APIs y modelos usados.",
+        "La entrega queda confirmada tanto en Ryze como en Devpost antes de la fecha límite."
+      ],
+      "scope": [
+        "README.md",
+        "docs/**",
+        "apps/web/**",
+        "apps/wear/**"
+      ],
+      "spec_approved": false
+    }
+  ]
+}
