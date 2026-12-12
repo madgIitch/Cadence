@@ -1,0 +1,291 @@
+{
+  "modelVersion": "heuristic-1",
+  "nowIso": "2026-12-14T09:00:00Z",
+  "tasks": [
+    {
+      "id": "t-high-urgent",
+      "title": "t-high-urgent",
+      "subject": "Demo",
+      "durationMin": 120,
+      "cognitiveLoad": "high",
+      "status": "todo",
+      "createdAt": "2026-12-01T08:00:00Z",
+      "updatedAt": "2026-12-01T08:00:00Z",
+      "deadline": "2026-12-14T21:00:00Z"
+    },
+    {
+      "id": "t-high-far",
+      "title": "t-high-far",
+      "subject": "Demo",
+      "durationMin": 90,
+      "cognitiveLoad": "high",
+      "status": "todo",
+      "createdAt": "2026-12-02T08:00:00Z",
+      "updatedAt": "2026-12-02T08:00:00Z",
+      "deadline": "2026-12-24T09:00:00Z"
+    },
+    {
+      "id": "t-medium",
+      "title": "t-medium",
+      "subject": "Demo",
+      "durationMin": 60,
+      "cognitiveLoad": "medium",
+      "status": "todo",
+      "createdAt": "2026-12-03T08:00:00Z",
+      "updatedAt": "2026-12-03T08:00:00Z",
+      "deadline": "2026-12-16T09:00:00Z"
+    },
+    {
+      "id": "t-mechanical",
+      "title": "t-mechanical",
+      "subject": "Demo",
+      "durationMin": 20,
+      "cognitiveLoad": "mechanical",
+      "status": "todo",
+      "createdAt": "2026-12-04T08:00:00Z",
+      "updatedAt": "2026-12-04T08:00:00Z"
+    },
+    {
+      "id": "t-done",
+      "title": "t-done",
+      "subject": "Demo",
+      "durationMin": 30,
+      "cognitiveLoad": "medium",
+      "status": "done",
+      "createdAt": "2026-12-05T08:00:00Z",
+      "updatedAt": "2026-12-05T08:00:00Z"
+    },
+    {
+      "id": "t-skipped",
+      "title": "t-skipped",
+      "subject": "Demo",
+      "durationMin": 30,
+      "cognitiveLoad": "high",
+      "status": "skipped",
+      "createdAt": "2026-12-06T08:00:00Z",
+      "updatedAt": "2026-12-06T08:00:00Z"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "descansado",
+      "name": "Descansado",
+      "reading": {
+        "id": "r-descansado",
+        "capturedAt": "2026-12-14T09:00:00Z",
+        "source": "simulator",
+        "hrvRmssdMs": 60,
+        "heartRateBpm": 60,
+        "sleepMinutes": 480,
+        "movementLevel": 0.4
+      },
+      "expected": {
+        "cci": 100,
+        "state": "peak",
+        "zone": "green",
+        "recommendedBlockMin": 45
+      },
+      "expectedPlan": {
+        "state": "peak",
+        "recommendedBlockMin": 45,
+        "items": [
+          {
+            "taskId": "t-high-urgent",
+            "order": 1,
+            "deferred": false,
+            "urgent": true,
+            "blockMin": 45
+          },
+          {
+            "taskId": "t-high-far",
+            "order": 2,
+            "deferred": false,
+            "urgent": false,
+            "blockMin": 45
+          },
+          {
+            "taskId": "t-medium",
+            "order": 3,
+            "deferred": false,
+            "urgent": false,
+            "blockMin": 45
+          },
+          {
+            "taskId": "t-mechanical",
+            "order": 4,
+            "deferred": false,
+            "urgent": false,
+            "blockMin": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "post-clase",
+      "name": "Post-clase",
+      "reading": {
+        "id": "r-post-clase",
+        "capturedAt": "2026-12-14T09:00:00Z",
+        "source": "simulator",
+        "hrvRmssdMs": 38,
+        "heartRateBpm": 76,
+        "sleepMinutes": 400,
+        "movementLevel": 0.15
+      },
+      "expected": {
+        "cci": 66,
+        "state": "maintenance",
+        "zone": "amber",
+        "recommendedBlockMin": 25
+      },
+      "expectedPlan": {
+        "state": "maintenance",
+        "recommendedBlockMin": 25,
+        "items": [
+          {
+            "taskId": "t-medium",
+            "order": 1,
+            "deferred": false,
+            "urgent": false,
+            "blockMin": 25
+          },
+          {
+            "taskId": "t-mechanical",
+            "order": 2,
+            "deferred": false,
+            "urgent": false,
+            "blockMin": 20
+          },
+          {
+            "taskId": "t-high-urgent",
+            "order": 3,
+            "deferred": true,
+            "urgent": true,
+            "blockMin": 0
+          },
+          {
+            "taskId": "t-high-far",
+            "order": 4,
+            "deferred": true,
+            "urgent": false,
+            "blockMin": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "noche-sin-dormir",
+      "name": "Noche sin dormir",
+      "reading": {
+        "id": "r-noche-sin-dormir",
+        "capturedAt": "2026-12-14T09:00:00Z",
+        "source": "simulator",
+        "hrvRmssdMs": 30,
+        "heartRateBpm": 85,
+        "sleepMinutes": 180,
+        "movementLevel": 0.05
+      },
+      "expected": {
+        "cci": 22,
+        "state": "recovery",
+        "zone": "red",
+        "recommendedBlockMin": 0
+      },
+      "expectedPlan": {
+        "state": "recovery",
+        "recommendedBlockMin": 0,
+        "items": [
+          {
+            "taskId": "t-high-urgent",
+            "order": 1,
+            "deferred": true,
+            "urgent": true,
+            "blockMin": 0
+          },
+          {
+            "taskId": "t-medium",
+            "order": 2,
+            "deferred": true,
+            "urgent": false,
+            "blockMin": 0
+          },
+          {
+            "taskId": "t-high-far",
+            "order": 3,
+            "deferred": true,
+            "urgent": false,
+            "blockMin": 0
+          },
+          {
+            "taskId": "t-mechanical",
+            "order": 4,
+            "deferred": true,
+            "urgent": false,
+            "blockMin": 0
+          }
+        ],
+        "recovery": {
+          "action": "rest",
+          "minutes": 15
+        }
+      }
+    },
+    {
+      "id": "estres-examen",
+      "name": "Estrés examen",
+      "reading": {
+        "id": "r-estres-examen",
+        "capturedAt": "2026-12-14T09:00:00Z",
+        "source": "simulator",
+        "hrvRmssdMs": 22,
+        "heartRateBpm": 100,
+        "sleepMinutes": 330,
+        "movementLevel": 0.1
+      },
+      "expected": {
+        "cci": 17,
+        "state": "recovery",
+        "zone": "red",
+        "recommendedBlockMin": 0
+      },
+      "expectedPlan": {
+        "state": "recovery",
+        "recommendedBlockMin": 0,
+        "items": [
+          {
+            "taskId": "t-high-urgent",
+            "order": 1,
+            "deferred": true,
+            "urgent": true,
+            "blockMin": 0
+          },
+          {
+            "taskId": "t-medium",
+            "order": 2,
+            "deferred": true,
+            "urgent": false,
+            "blockMin": 0
+          },
+          {
+            "taskId": "t-high-far",
+            "order": 3,
+            "deferred": true,
+            "urgent": false,
+            "blockMin": 0
+          },
+          {
+            "taskId": "t-mechanical",
+            "order": 4,
+            "deferred": true,
+            "urgent": false,
+            "blockMin": 0
+          }
+        ],
+        "recovery": {
+          "action": "guided_breathing",
+          "minutes": 5
+        }
+      }
+    }
+  ]
+}
