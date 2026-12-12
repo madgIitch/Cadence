@@ -128,3 +128,25 @@ Canal en tiempo real entre companion app y smartwatch, más panel de control bio
 - **edge_cases:** Última escritura confirmada para el simulador e identificador persistente para la sesión.
 - **ui_states:** Cuatro escenarios en la PWA y controles mínimos de sincronización y de bloque en el reloj.
 
+<!-- harness:CAD-005 -->
+## CAD-005 · Lectura de sensores nativos y calibración de línea base
+
+Integrar Google Health API para importar pulso, HRV, sueño y actividad sincronizados desde el Pixel Watch 3, calcular la línea base personal y alternar entre el plan real y los escenarios simulados del hackathon
+
+### Scope aprobado
+
+  - `apps/web/**`
+  - `apps/wear/**`
+  - `packages/shared/**`
+  - `firebase/**`
+  - `.env.example`
+  - `README.md`
+  - `pnpm-lock.yaml`
+
+### Contexto técnico
+
+- **data_model:** instantánea privada por UID y fuente
+- **external_contracts:** Pixel Watch 3 y Google Health API
+- **edge_cases:** ventana de calibración y proxy de movimiento propuestos
+- **ui_states:** ajuste de fuente y estado de sincronización
+

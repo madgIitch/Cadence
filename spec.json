@@ -237,7 +237,10 @@
         "README.md",
         "pnpm-lock.yaml"
       ],
-      "spec_approved": false
+      "spec_approved": true,
+      "answers_hash": "sha256:7f22e5474090afa93f5a069829cb4aa41269543d89a5325e39813d773388e55e",
+      "approved_by": "pepe",
+      "approved_at": "2026-12-12T22:00:14.788Z"
     },
     {
       "id": "CAD-006",

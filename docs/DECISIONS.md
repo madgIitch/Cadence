@@ -99,3 +99,16 @@ Para la futura integración con mediciones reales, Google Health API documenta e
 Para un Amazfit con Zepp OS, la vía de integración nativa es un Mini Program que entregue observaciones al CCI común. [Dispositivos Zepp OS](https://docs.zepp.com/docs/reference/related-resources/device-list/) y [arquitectura de Mini Programs](https://docs.zepp.com/docs/v2/guides/architecture/arc/)
 
 Zepp OS documenta pulso, sueño y actividad. La selección de modelo queda condicionada a comprobar las APIs disponibles y una vía para leer RMSSD o intervalos entre latidos desde Cadence. Algunas versiones de Amazfit publican HRV en Apple Health. Esa vía depende del modelo y requeriría una integración de lectura en iOS. [Pulso](https://docs.zepp.com/docs/reference/device-app-api/newAPI/sensor/HeartRate/), [sueño](https://docs.zepp.com/docs/reference/device-app-api/newAPI/sensor/Sleep/), [pasos](https://docs.zepp.com/docs/v2/reference/device-app-api/newAPI/sensor/Step/) y [actualización Amazfit Balance](https://us.amazfit.com/blogs/product-update/amazfit-balance-series-software-update-smarter-training-navigation-and-health-insights)
+
+<!-- harness:CAD-005 -->
+## 2026-12-12 · CAD-005 aprobado
+
+Contexto: se aprobó el spec `CAD-005` (Lectura de sensores nativos y calibración de línea base).
+
+Decisiones registradas:
+
+- **auth_secrets:** OAuth y acceso por propietario
+- **rollback_compat:** compatibilidad con CAD-004
+- **tests:** contrato emulado y smoke físico
+
+Consecuencia: futuras features deben respetar este contrato salvo nuevo ADR.
