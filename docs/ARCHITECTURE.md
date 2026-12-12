@@ -67,3 +67,20 @@ Configurar estructura del repositorio (apps/wear, apps/web, packages/shared), va
 - **edge_cases:** límites numéricos, deadline opcional, endedAt anterior a startedAt
 - **ui_states:** esqueletos sin estados funcionales
 
+<!-- harness:CAD-002 -->
+## CAD-002 · Motor del Índice de Capacidad Cognitiva (CCI) y planificador
+
+Algoritmo determinista que calcula el CCI (0–100) a partir de HRV, pulso en reposo, horas de sueño y tiempo sedentario, y reordena la cola de tareas
+
+### Scope aprobado
+
+  - `packages/shared/**`
+  - `docs/DECISIONS.md`
+
+### Contexto técnico
+
+- **data_model:** ok
+- **external_contracts:** ok
+- **edge_cases:** ok
+- **ui_states:** ok
+

@@ -20,6 +20,8 @@ una decisión de arquitectura relevante durante implementación.
 
 **2026-12-12 · Gates de CAD-001 ampliados** — Además de `typecheck`, `lint` y `test`, los gates incluyen `build` (shared + web + compilación Gradle de `apps/wear`) y `test:rules` (reglas de Firestore con el emulador). El CI de GitHub ejecuta los mismos.
 
+**2026-12-12 · CCI: heurística versionada, no escala clínica** — Revisión de fuentes para el motor de CAD-002. Con respaldo: HRV de referencia 42 ms (Nunan et al. 2010, media agrupada de RMSSD a corto plazo; rango 19–75 ms y fuerte variación por edad, sexo y dispositivo) y sueño pleno desde 7 h (consenso AASM/SRS 2015, adultos de 18 a 60 años). Sin respaldo: pesos de las señales, rampas, umbrales de zona 70/40, umbral de movimiento y horizonte de urgencia; la OMS (2020) no fija umbrales de sedentarismo y la evidencia de HRV y cognición es correlacional. Decisión: estos parámetros se tratan como heurística (`CCI_MODEL_VERSION = "heuristic-1"`), el contrato son la API y las propiedades del modelo, y cualquier cambio de parámetros sube la versión y regenera los fixtures. Las pantallas presentan el CCI como orientativo. Fuentes adicionales (segunda revisión): suelo de sueño de 240 min = dosis más baja de Van Dongen et al. 2003 (Sleep 26(2):117–126; restricción crónica a 4 h y 6 h con déficits dosis-dependientes); urgencia hiperbólica según la Temporal Motivation Theory de Steel 2007 (Psychol Bull 133(1):65–94), con constante de 48 h propia; respiración lenta de ~6 ciclos/min como acción de recuperación (Laborde et al. 2022, Neurosci Biobehav Rev 138:104711, 223 estudios, sube la HRV vagal); peso bajo del movimiento (interrumpir el sedentarismo: función ejecutiva g≈0.18, memoria g≈0.37, sin efecto claro en atención; dato de un resumen secundario, por verificar). Precedente comercial no clínico: WHOOP (recuperación roja 0–33, amarilla 34–66, verde 67–100) y Oura (readiness «Good» desde 70); nuestros 70/40 caen en ese rango. Sin fuente y explícitamente heurísticos: pesos 0.40/0.25/0.25/0.10, rampas de HRV (0.5–1.2) y pulso (0–30 bpm), umbral de movimiento 0.3, umbral `urgent` de 24 h, bloques de 45/25 min (un estudio de 2023 con estudiantes no halló ventaja de pausas fijas sobre autorreguladas; ninguna fuente respalda que 25 min sea especial), descanso de 15 min y respiración de 5 min. No se pudo verificar: magnitudes por dominio de Lim y Dinges 2010, la regla de 0.5 DE de la HRV guiada (solo en fuente secundaria) y el criterio de pulso en reposo del consenso de sobreentrenamiento (Meeusen 2013). Las páginas de WHOOP y Oura son material comercial y sus zonas cambian entre fuentes.
+
 <!-- harness:CAD-001 -->
 ## 2026-12-12 · CAD-001 aprobado
 
@@ -30,5 +32,18 @@ Decisiones registradas:
 - **auth_secrets:** .env ignorado, .env.example documentado, reglas Firestore por uid
 - **rollback_compat:** git revert; cambios de esquema aditivos
 - **tests:** Vitest, contrato Kotlin↔JSON Schema, .env.example, reglas con emulador, builds y CI
+
+Consecuencia: futuras features deben respetar este contrato salvo nuevo ADR.
+
+<!-- harness:CAD-002 -->
+## 2026-12-12 · CAD-002 aprobado
+
+Contexto: se aprobó el spec `CAD-002` (Motor del Índice de Capacidad Cognitiva (CCI) y planificador).
+
+Decisiones registradas:
+
+- **auth_secrets:** ok
+- **rollback_compat:** ok
+- **tests:** ok
 
 Consecuencia: futuras features deben respetar este contrato salvo nuevo ADR.
