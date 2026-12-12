@@ -158,7 +158,8 @@
         "docs/ARCHITECTURE.md",
         ".env.example",
         "package.json",
-        "pnpm-lock.yaml"
+        "pnpm-lock.yaml",
+        "apps/wear/app/src/main/kotlin/app/cadence/wear/model/Models.kt"
       ],
       "spec_approved": true,
       "answers_hash": "sha256:fcb0bfa737e4d06206874df4afffc28c1147e41539e0a25570586b8da1c8760f",
