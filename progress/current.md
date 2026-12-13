@@ -1,6 +1,6 @@
 # Sesión actual
 
-Feature: **CAD-007 · sesion-haptica-y-deteccion-bloqueo** — estado: `review_pending`.
+Feature: **CAD-007 · sesion-haptica-y-deteccion-bloqueo** — estado: `done`.
 
 - agente: sesión
 - rama: `main`
@@ -8,7 +8,7 @@ Feature: **CAD-007 · sesion-haptica-y-deteccion-bloqueo** — estado: `review_p
 
 ## Siguiente acción
 
-- Revisar el diff del commit `feat(sesion-haptica-y-deteccion-bloqueo)` y cerrar con `node .harness/spec.mjs done CAD-007` (o `git revert` para descartarlo).
+- Preparar la entrevista de CAD-008 · complicación de esfera y tile rápido.
 
 ## Último resultado
 
