@@ -248,7 +248,7 @@
       "sprint": 5,
       "title": "Interfaz principal de smartwatch (One-Action-at-a-Time)",
       "description": "Diseñar las pantallas circulares/rectangulares de alto contraste: anillo de capacidad cognitiva, tarjeta de bloque activo y acciones rápidas sin listas largas",
-      "status": "review_pending",
+      "status": "done",
       "sdd": true,
       "priority": "must",
       "depends_on": [
