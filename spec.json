@@ -282,7 +282,7 @@
       "sprint": 6,
       "title": "Temporizador de estudio, háptica y detección de bloqueo",
       "description": "Monitorización opcional de pulso y movimiento en Wear OS durante el estudio, avisos orientativos, respiración guiada y resumen en vivo para la PWA.",
-      "status": "spec_ready",
+      "status": "review_pending",
       "sdd": true,
       "priority": "must",
       "depends_on": [

@@ -1,6 +1,6 @@
 # Sesión actual
 
-Feature: **CAD-006 · ui-reloj-foco-unico** — estado: `done`.
+Feature: **CAD-007 · sesion-haptica-y-deteccion-bloqueo** — estado: `review_pending`.
 
 - agente: sesión
 - rama: `main`
@@ -8,10 +8,10 @@ Feature: **CAD-006 · ui-reloj-foco-unico** — estado: `done`.
 
 ## Siguiente acción
 
-- Preparar la entrevista de CAD-007 · sesión háptica y detección de bloqueo.
+- Revisar el diff del commit `feat(sesion-haptica-y-deteccion-bloqueo)` y cerrar con `node .harness/spec.mjs done CAD-007` (o `git revert` para descartarlo).
 
 ## Último resultado
 
 | intento | resultado | gate fallido | tts(s) | coste |
 |--:|--|--|--:|--:|
-| 1 | OK | — | 67.7 | — |
+| 1 | OK | — | 78.5 | — |

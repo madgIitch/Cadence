@@ -21,3 +21,6 @@
 
 ## 2026-12-13T12:07:18Z — #CAD-006 ui-reloj-foco-unico → done
 - Sprint cerrado por indicación del desarrollador.
+
+## 2026-12-13T13:11:38.898Z — #CAD-007 sesion-haptica-y-deteccion-bloqueo → review_pending
+- 1 intento(s) · agente sesión
