@@ -15,3 +15,6 @@
 
 ## 2026-12-12T22:12:01.254Z — #CAD-005 sensores-nativos-y-calibracion-baseline → review_pending
 - 1 intento(s) · agente sesión
+
+## 2026-12-13T11:58:10.772Z — #CAD-006 ui-reloj-foco-unico → review_pending
+- 1 intento(s) · agente sesión

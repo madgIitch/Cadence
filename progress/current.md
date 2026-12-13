@@ -1,6 +1,6 @@
 # Sesión actual
 
-Feature: **CAD-005 · sensores-nativos-y-calibracion-baseline** — estado: `review_pending`.
+Feature: **CAD-006 · ui-reloj-foco-unico** — estado: `review_pending`.
 
 - agente: sesión
 - rama: `main`
@@ -8,10 +8,10 @@ Feature: **CAD-005 · sensores-nativos-y-calibracion-baseline** — estado: `rev
 
 ## Siguiente acción
 
-- Revisar el diff del commit `feat(sensores-nativos-y-calibracion-baseline)` y cerrar con `node .harness/spec.mjs done CAD-005` (o `git revert` para descartarlo).
+- Revisar el diff del commit `feat(ui-reloj-foco-unico)` y cerrar con `node .harness/spec.mjs done CAD-006` (o `git revert` para descartarlo).
 
 ## Último resultado
 
 | intento | resultado | gate fallido | tts(s) | coste |
 |--:|--|--|--:|--:|
-| 1 | OK | — | 47.4 | — |
+| 1 | OK | — | 67.7 | — |
