@@ -3,8 +3,14 @@
 
     <uses-feature android:name="android.hardware.type.watch" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.BODY_SENSORS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_HEALTH" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
+        android:name=".sync.CadenceApp"
         android:allowBackup="false"
         android:label="@string/app_name"
         android:usesCleartextTraffic="${firebaseCleartext}"
@@ -17,6 +23,8 @@
         <meta-data
             android:name="com.google.android.wearable.standalone"
             android:value="true" />
+
+        <service android:name=".sync.MeasurementService" android:foregroundServiceType="health" android:exported="false" />
 
         <activity
             android:name=".MainActivity"

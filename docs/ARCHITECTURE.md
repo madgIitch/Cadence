@@ -188,3 +188,9 @@ Monitorización opcional de pulso y movimiento en Wear OS durante el estudio, av
 - **edge_cases:** Alertas orientativas
 - **ui_states:** Acciones en el reloj
 
+
+### Medición durante un bloque (CAD-007)
+
+Wear OS mantiene una única instancia de WatchSync por proceso. SessionCoach coordina la guía, el temporizador y los avisos. MeasurementService escucha SensorManager mientras el usuario mantiene activada la medición. SignalWindows y Detector operan en memoria con tiempo monotónico. La referencia de pulso de un bloque es independiente de la línea base diaria de Google Health. La guía y el tiempo acumulado de descanso se conservan en la caché del bloque.
+
+La activación de la vista web es independiente y dura hasta detener la medición o terminar el bloque. LivePublisher usa transacciones sobre users/{uid}/live/current. Al reconectar retira el resumen pendiente solo si pertenece a la misma sesión. La PWA en /salud descarta datos en caché o de más de 30 segundos. StudySession admite activeSeconds y finalCci opcionales. La prueba física debe verificar la entrega de muestras con pantalla apagada, el consumo y los patrones de vibración.

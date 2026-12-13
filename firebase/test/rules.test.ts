@@ -299,3 +299,26 @@ describe("CAD-005: OAuth y sincronización contra Firestore emulado", () => {
     }
   });
 });
+
+it("solo el propietario puede publicar, consultar o retirar el resumen actual", async () => {
+  const db = env.authenticatedContext("alice").firestore();
+  const path = "users/alice/live/current";
+  const current = db.doc(path);
+  const data = { sessionId: "s1", source: "sensor", capturedAt: NOW };
+  await assertSucceeds(current.set({ ...data, moving: false }));
+  await assertSucceeds(current.set({ ...data, source: "simulator", heartRateBpm: 75.5 }));
+  await assertSucceeds(current.get());
+  for (const patch of [{}, { moving: 1 }, { heartRateBpm: -2 }, { moving: false, raw: [] },
+    { moving: true, source: "unknown" }, { moving: true, capturedAt: "ayer" }]) {
+    await assertFails(current.set({ ...data, ...patch }));
+  }
+  await assertFails(db.doc("users/alice/live/history").set({ ...data, moving: true }));
+  await assertFails(db.doc(path + "/raw/sample").set({ moving: true }));
+  for (const context of [env.authenticatedContext("bob"), env.unauthenticatedContext()]) {
+    const other = context.firestore().doc(path);
+    await assertFails(other.get());
+    await assertFails(other.set({ ...data, moving: true }));
+    await assertFails(other.delete());
+  }
+  await assertSucceeds(current.delete());
+});

@@ -4,7 +4,8 @@ import { computeCci, realReading, type HealthSnapshot } from "@cadence/shared";
 import type { User } from "firebase/auth";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { cadenceAuth, watchHealth, watchUser } from "../../lib/firebase-client";
+import { cadenceAuth, watchHealth, watchLive, watchUser } from "../../lib/firebase-client";
+import { currentSummary } from "../../lib/live";
 import styles from "../simulador/simulador.module.css";
 
 const messages: Record<string, string> = {
@@ -117,6 +118,7 @@ function Connection({ user }: { user: User }) {
 
   return (
     <>
+      <LivePanel uid={user.uid} />
       <section className={styles.account} aria-label="Conexión de Google">
         <p role="status">{message || (busy ? "Consultando Google…" : connected ? "Google conectado" : "Google desconectado")}</p>
         {connected ? (
@@ -143,5 +145,31 @@ function Connection({ user }: { user: User }) {
         </section>
       )}
     </>
+  );
+}
+
+function LivePanel({ uid }: { uid: string }) {
+  const [data, setData] = useState<unknown>();
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const stop = watchLive(uid, value => {
+      setNow(Date.now());
+      setData(value);
+    });
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => { clearInterval(timer); stop(); };
+  }, [uid]);
+  const live = currentSummary(data, now);
+  return (
+    <section className={styles.account} aria-label="Sesión en vivo">
+      <h2>Sesión en vivo</h2>
+      {live ? <>
+        <p>{live.source === "sensor" ? "Sensores del reloj" : "Simulación"} · {new Date(live.capturedAt).toLocaleTimeString("es-ES")}</p>
+        <div className={styles.controls}>
+          <div>Pulso<strong>{live.heartRateBpm === undefined ? "—" : Math.round(live.heartRateBpm) + " lpm"}</strong></div>
+          <div>Muñeca<strong>{live.moving === undefined ? "—" : live.moving ? "En movimiento" : "En reposo"}</strong></div>
+        </div>
+      </> : <p>Sin señal. Durante un bloque, activa la medición y «Compartir en web» en el reloj.</p>}
+    </section>
   );
 }

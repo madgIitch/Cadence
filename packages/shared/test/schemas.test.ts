@@ -72,6 +72,12 @@ describe("Task", () => {
 });
 
 describe("StudySession", () => {
+  it("admite tiempo efectivo y CCI opcionales dentro de rango", () => {
+    expect(StudySession.parse({ ...session, activeSeconds: 0, finalCci: 100 })).toMatchObject({ activeSeconds: 0, finalCci: 100 });
+    for (const patch of [{ activeSeconds: -1 }, { activeSeconds: 0.1 }, { finalCci: 101 }, { finalCci: -1 }]) {
+      expect(StudySession.safeParse({ ...session, ...patch }).success).toBe(false);
+    }
+  });
   it("acepta una sesión activa sin endedAt", () => {
     expect(StudySession.safeParse(session).success).toBe(true);
   });

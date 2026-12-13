@@ -125,3 +125,10 @@ export function watchHealth(uid: string, onValue: (value: HealthSnapshot | undef
     onValue(parsed.success ? parsed.data : undefined);
   }, onError);
 }
+
+export function watchLive(uid: string, receive: (data: unknown) => void) {
+  const { db, auth } = firebaseClients();
+  return onSnapshot(doc(db, "users", uid, "live", "current"), { includeMetadataChanges: true },
+    snap => receive(auth.currentUser?.uid === uid && !snap.metadata.fromCache ? snap.data() : undefined),
+    () => receive(undefined));
+}

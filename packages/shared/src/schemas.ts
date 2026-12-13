@@ -44,6 +44,8 @@ export const StudySession = z
     startedAt: isoDateTime,
     endedAt: isoDateTime.optional(),
     plannedMin: z.number().int().min(1).max(480),
+    activeSeconds: z.number().int().min(0).max(2147483647).optional(),
+    finalCci: z.number().int().min(0).max(100).optional(),
     status: SessionStatus,
   })
   .refine((s) => s.endedAt === undefined || Date.parse(s.endedAt) >= Date.parse(s.startedAt), {
@@ -66,3 +68,13 @@ export type BiometricReading = z.infer<typeof BiometricReading>;
 /** Esquemas exportados como JSON Schema y contrastados con los data classes de Kotlin. */
 export const modelSchemas = { Task, StudySession, BiometricReading } as const;
 export type ModelName = keyof typeof modelSchemas;
+
+/** Resumen efímero. Nunca se usa como lectura de CCI. */
+export const LiveSummary = z.strictObject({
+  sessionId: z.string().min(1).max(128),
+  capturedAt: z.iso.datetime(),
+  source: z.enum(["sensor", "simulator"]),
+  heartRateBpm: z.number().positive().max(300).optional(),
+  moving: z.boolean().optional(),
+}).refine(value => value.heartRateBpm !== undefined || value.moving !== undefined);
+export type LiveSummary = z.infer<typeof LiveSummary>;

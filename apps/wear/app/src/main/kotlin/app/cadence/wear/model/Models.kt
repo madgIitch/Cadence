@@ -57,6 +57,8 @@ data class StudySession(
     val startedAt: String,
     val endedAt: String? = null,
     val plannedMin: Int,
+    val activeSeconds: Int? = null,
+    val finalCci: Int? = null,
     val status: SessionStatus,
 )
 

@@ -59,6 +59,8 @@ internal data class Block(
     val title: String,
     val subject: String,
     val delivery: Delivery = Delivery.ACTIVE,
+    val guideStart: Long? = null,
+    val pausedMs: Long = 0,
 )
 
 @Serializable
@@ -70,7 +72,19 @@ internal data class CachedWatch(
     val block: Block? = null,
 )
 
+internal fun CachedWatch.currentReading(now: Instant) =
+    if (mode == ReadingMode.REAL) realHealth?.reading(now) else reading
+
+internal fun CachedWatch.currentPlan(value: BiometricReading?): StudyPlan? {
+    if (value == null || tasks == null) return null
+    val time = Instant.parse(value.capturedAt)
+    val baseline = realHealth?.baseline.takeIf { mode == ReadingMode.REAL }
+    return if (baseline == null) computePlan(value, tasks, time) else computePlan(value, tasks, time, baseline)
+}
+
 internal class WatchSync(context: Context, private val auth: FirebaseAuth, private val store: FirebaseFirestore) {
+    private val publisher = LivePublisher(context, auth, store)
+    val coach = SessionCoach(context, this, publisher)
     private val cache = context.getSharedPreferences("cadence-watch-${BuildConfig.FIREBASE_PROJECT_ID}", Context.MODE_PRIVATE)
     private val pauses = context.getSharedPreferences("cadence-pauses-${BuildConfig.FIREBASE_PROJECT_ID}", Context.MODE_PRIVATE)
     var pauseEnd by mutableStateOf<Long?>(null)
@@ -118,6 +132,7 @@ internal class WatchSync(context: Context, private val auth: FirebaseAuth, priva
     }
 
     fun signOut() {
+        coach.bind(null)
         auth.signOut()
         bind(null)
     }
@@ -127,6 +142,7 @@ internal class WatchSync(context: Context, private val auth: FirebaseAuth, priva
     }
 
     private fun bind(next: String?) {
+        if (next != uid) coach.bind(null)
         generation++
         listeners.forEach { it.remove() }
         listeners = emptyList()
@@ -144,6 +160,7 @@ internal class WatchSync(context: Context, private val auth: FirebaseAuth, priva
         pauseEnd = next?.let { pauses.getLong(it, 0L) }?.takeIf {
             cached.block == null && it > System.currentTimeMillis()
         }
+        coach.bind(cached.block)
         if (next == null) return
 
         val activeGeneration = generation
@@ -244,6 +261,7 @@ internal class WatchSync(context: Context, private val auth: FirebaseAuth, priva
 
     private fun updateConnection() {
         online = tasksOnline && readingOnline
+        if (online) publisher.cleanup()
         sendPending()
     }
 
@@ -256,6 +274,7 @@ internal class WatchSync(context: Context, private val auth: FirebaseAuth, priva
             return false
         }
         cached = value
+        coach.bind(value.block)
         localError = false
         return true
     }
@@ -263,6 +282,7 @@ internal class WatchSync(context: Context, private val auth: FirebaseAuth, priva
     fun startPause() {
         if (pauseEnd != null || cached.block != null) return
         setPause(System.currentTimeMillis() + PAUSE_SECONDS * 1000)
+        if (pauseEnd != null) coach.vibrate(1, long = true)
     }
 
     fun finishPause(expectedEnd: Long) {
@@ -287,13 +307,31 @@ internal class WatchSync(context: Context, private val auth: FirebaseAuth, priva
             plannedMin = task.minutes,
             status = SessionStatus.ACTIVE,
         )
-        save(cached.copy(block = Block(session, task.task.title, task.task.subject)))
+        if (save(cached.copy(block = Block(session, task.task.title, task.task.subject)))) coach.vibrate(1)
+    }
+
+    fun beginGuide() {
+        val block = cached.block?.takeIf { it.delivery == Delivery.ACTIVE && it.guideStart == null } ?: return
+        val now = System.currentTimeMillis()
+        if (save(cached.copy(block = block.copy(guideStart = now)))) coach.guideChanged(now)
+    }
+
+    fun finishGuide() {
+        val block = cached.block ?: return
+        val start = block.guideStart ?: return
+        val paused = block.pausedMs + guideTime(start, System.currentTimeMillis())
+        if (save(cached.copy(block = block.copy(guideStart = null, pausedMs = paused)))) coach.guideChanged(null)
     }
 
     fun complete() {
         val block = cached.block?.takeIf { it.delivery == Delivery.ACTIVE } ?: return
+        if (block.guideStart != null) return
+        val start = Instant.parse(block.session.startedAt)
+        val end = maxOf(Instant.now(), start)
         val session = block.session.copy(
-            endedAt = maxOf(Instant.now(), Instant.parse(block.session.startedAt)).toString(),
+            endedAt = end.toString(),
+            activeSeconds = effectiveSeconds(start.toEpochMilli(), end.toEpochMilli(), block.pausedMs),
+            finalCci = cached.currentPlan(cached.currentReading(end))?.cci,
             status = SessionStatus.COMPLETED,
         )
         if (save(cached.copy(block = block.copy(session = session, delivery = Delivery.PENDING)))) sendPending()
@@ -317,7 +355,7 @@ internal class WatchSync(context: Context, private val auth: FirebaseAuth, priva
 
         sending = id
         val session = block.session
-        val data = mapOf(
+        val data = mutableMapOf<String, Any>(
             "id" to id,
             "taskId" to session.taskId,
             "startedAt" to session.startedAt,
@@ -325,6 +363,8 @@ internal class WatchSync(context: Context, private val auth: FirebaseAuth, priva
             "plannedMin" to session.plannedMin,
             "status" to json.encodeToJsonElement(session.status).jsonPrimitive.content,
         )
+        session.activeSeconds?.let { data["activeSeconds"] = it }
+        session.finalCci?.let { data["finalCci"] = it }
         store.collection("users").document(owner).collection("sessions").document(id).set(data)
             .addOnCompleteListener { result ->
                 if (!isCurrent(owner, expected)) return@addOnCompleteListener
@@ -332,11 +372,5 @@ internal class WatchSync(context: Context, private val auth: FirebaseAuth, priva
                 val delivery = if (result.isSuccessful) Delivery.CONFIRMED else Delivery.REJECTED
                 save(cached.copy(block = block.copy(delivery = delivery)))
             }
-    }
-
-    fun close() {
-        generation++
-        listeners.forEach { it.remove() }
-        auth.removeAuthStateListener(authListener)
     }
 }

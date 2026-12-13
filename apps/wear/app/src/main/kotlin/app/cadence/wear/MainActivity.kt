@@ -64,36 +64,35 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.Text
+import app.cadence.wear.sync.CadenceApp
 import app.cadence.wear.sync.Delivery
 import app.cadence.wear.sync.Energy
 import app.cadence.wear.sync.PAUSE_SECONDS
 import app.cadence.wear.sync.ReadingMode
 import app.cadence.wear.sync.WatchSync
-import app.cadence.wear.sync.computePlan
-import app.cadence.wear.sync.firebase
+import app.cadence.wear.sync.currentPlan
+import app.cadence.wear.sync.currentReading
 import app.cadence.wear.sync.label
 import app.cadence.wear.sync.lighterThan
 import app.cadence.wear.sync.remainingSeconds
 import java.time.Instant
 import kotlinx.coroutines.delay
 
-private val Light = Color(0xFFF5F5F0)
-private val Muted = Color(0xFFC9CCD6)
-private val Blue = Color(0xFF7FA0FF)
-private val Amber = Color(0xFFF2A65A)
+internal val Light = Color(0xFFF5F5F0)
+internal val Muted = Color(0xFFC9CCD6)
+internal val Blue = Color(0xFF7FA0FF)
+internal val Amber = Color(0xFFF2A65A)
 
 class MainActivity : ComponentActivity() {
-    private var sync: WatchSync? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        sync = firebase(this)?.let { (auth, store) -> WatchSync(applicationContext, auth, store) }
+        val model = (application as CadenceApp).sync
         if (BuildConfig.FIREBASE_EMULATORS) {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
         setContent {
             MaterialTheme {
-                val model = sync
                 if (model == null) {
                     WatchFace { Text("Configura Firebase para conectar el reloj.", color = Light, textAlign = TextAlign.Center) }
                 } else {
@@ -101,11 +100,6 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
-    }
-
-    override fun onDestroy() {
-        sync?.close()
-        super.onDestroy()
     }
 }
 
@@ -148,15 +142,8 @@ private fun Watch(model: WatchSync) {
             }
         }
     }
-    val reading = if (real) health?.reading(now) else cached.reading
-    val baseline = if (real) health?.baseline else null
-    val tasks = cached.tasks
-    val plan = remember(reading, tasks, baseline) {
-        if (reading != null && tasks != null) {
-            val evaluatedAt = Instant.parse(reading.capturedAt)
-            if (baseline == null) computePlan(reading, tasks, evaluatedAt) else computePlan(reading, tasks, evaluatedAt, baseline)
-        } else null
-    }
+    val reading = cached.currentReading(now)
+    val plan = remember(reading, cached.tasks, health?.baseline, real) { cached.currentPlan(reading) }
     var selected by remember(uid, plan, real, cached.block) {
         mutableStateOf(plan?.blocks?.firstOrNull { !it.deferred })
     }
@@ -189,6 +176,13 @@ private fun Watch(model: WatchSync) {
         }
     } else Modifier
 
+    if (block?.delivery == Delivery.ACTIVE) {
+        StudyScreen(model, block, plan, syncLabel, instrumentation, ring, energyColor) {
+            if (model.syncError) model.retrySync() else showAccount = true
+        }
+        return
+    }
+
     WatchFace(instrumentation, ring, energyColor) {
         Text(
             syncLabel, color = Muted, fontSize = 11.sp, lineHeight = 13.sp,
@@ -204,13 +198,7 @@ private fun Watch(model: WatchSync) {
             return@WatchFace
         }
         when (block?.delivery) {
-            Delivery.ACTIVE -> {
-                Text(block.subject, color = Muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                val duration = block.session.plannedMin * 60L
-                Timer(Instant.parse(block.session.startedAt).toEpochMilli() + duration * 1000, duration)
-                Text("de ${block.session.plannedMin} min", color = Muted, fontSize = 11.sp)
-                Action("Completar", color = Light, onClick = model::complete)
-            }
+            Delivery.ACTIVE -> Unit // StudyScreen
             Delivery.PENDING -> {
                 Heading("Bloque completado")
                 Text("Pendiente de envío", color = Amber, fontSize = 13.sp)
@@ -221,7 +209,9 @@ private fun Watch(model: WatchSync) {
             }
             Delivery.CONFIRMED -> {
                 Heading("Bloque completado")
-                Text("${block.session.plannedMin} min · Sesión sincronizada", color = Muted, fontSize = 12.sp,
+                val elapsed = block.session.activeSeconds?.let { "${it / 60} min ${it % 60} s" }
+                    ?: "${block.session.plannedMin} min"
+                Text("$elapsed · Sesión sincronizada", color = Muted, fontSize = 12.sp,
                     textAlign = TextAlign.Center)
                 Action("Siguiente", onClick = model::acknowledge)
             }
@@ -274,7 +264,7 @@ private fun Watch(model: WatchSync) {
 private class DrawMarker(var logged: Boolean = false)
 
 @Composable
-private fun WatchFace(
+internal fun WatchFace(
     modifier: Modifier = Modifier,
     progress: Float = 0f,
     accent: Color = Blue,
@@ -317,13 +307,13 @@ private fun WatchFace(
 }
 
 @Composable
-private fun Heading(value: String) {
+internal fun Heading(value: String) {
     Text(value, color = Light, fontSize = 16.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
         maxLines = 2, overflow = TextOverflow.Ellipsis)
 }
 
 @Composable
-private fun Action(label: String, color: Color = Blue, enabled: Boolean = true, onClick: () -> Unit) {
+internal fun Action(label: String, color: Color = Blue, enabled: Boolean = true, onClick: () -> Unit) {
     Box(
         Modifier.widthIn(min = 96.dp).heightIn(min = 38.dp).clip(CircleShape)
             .background(if (enabled) color else Muted)
@@ -337,7 +327,7 @@ private fun Action(label: String, color: Color = Blue, enabled: Boolean = true, 
 }
 
 @Composable
-private fun Timer(end: Long, duration: Long, onFinished: () -> Unit = {}) {
+internal fun Timer(end: Long, duration: Long, onFinished: () -> Unit = {}) {
     var remaining by remember(end) {
         mutableLongStateOf(remainingSeconds(end, System.currentTimeMillis(), duration))
     }
