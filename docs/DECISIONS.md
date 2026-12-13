@@ -125,3 +125,16 @@ Decisiones registradas:
 - **tests:** ¿Cómo verificamos la interfaz?
 
 Consecuencia: futuras features deben respetar este contrato salvo nuevo ADR.
+
+<!-- harness:CAD-007 -->
+## 2026-12-13 · CAD-007 aprobado
+
+Contexto: se aprobó el spec `CAD-007` (Temporizador de estudio, háptica y detección de bloqueo).
+
+Decisiones registradas:
+
+- **auth_secrets:** Permisos y privacidad
+- **rollback_compat:** Compatibilidad aditiva
+- **tests:** Verificación
+
+Consecuencia: futuras features deben respetar este contrato salvo nuevo ADR.

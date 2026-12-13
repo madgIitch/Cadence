@@ -166,3 +166,25 @@ Diseñar las pantallas circulares/rectangulares de alto contraste: anillo de cap
 - **edge_cases:** alternativa de carga inferior
 - **ui_states:** anillo y pausa de 15 minutos
 
+<!-- harness:CAD-007 -->
+## CAD-007 · Temporizador de estudio, háptica y detección de bloqueo
+
+Monitorización opcional de pulso y movimiento en Wear OS durante el estudio, avisos orientativos, respiración guiada y resumen en vivo para la PWA.
+
+### Scope aprobado
+
+  - `apps/wear/**`
+  - `packages/shared/**`
+  - `apps/web/app/salud/**`
+  - `apps/web/lib/**`
+  - `apps/web/test/**`
+  - `firebase/firestore.rules`
+  - `firebase/test/**`
+
+### Contexto técnico
+
+- **data_model:** Sesión y resumen en vivo
+- **external_contracts:** API de sensores del reloj
+- **edge_cases:** Alertas orientativas
+- **ui_states:** Acciones en el reloj
+

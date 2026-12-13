@@ -312,7 +312,10 @@
         "firebase/firestore.rules",
         "firebase/test/**"
       ],
-      "spec_approved": false
+      "spec_approved": true,
+      "answers_hash": "sha256:157289596d735fdf45be5fa776951212026d2b60f4295839047236262061fe3d",
+      "approved_by": "pepe",
+      "approved_at": "2026-12-13T12:59:20.411Z"
     },
     {
       "id": "CAD-008",
