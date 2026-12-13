@@ -8,7 +8,7 @@ Feature: **CAD-007 · sesion-haptica-y-deteccion-bloqueo** — estado: `done`.
 
 ## Siguiente acción
 
-- Preparar la entrevista de CAD-008 · complicación de esfera y tile rápido.
+- Revisar y aprobar el spec de CAD-008 · complicación de esfera y tile rápido. La entrevista está cubierta y la feature está en `spec_ready`.
 
 ## Último resultado
 

@@ -323,7 +323,7 @@
       "sprint": 7,
       "title": "Complicación de esfera (Watch Face) y Tile de acceso rápido",
       "description": "Exponer el índice CCI y el tiempo restante del bloque en la esfera principal del reloj y añadir un Tile/Widget de inicio rápido",
-      "status": "pending",
+      "status": "spec_ready",
       "sdd": true,
       "priority": "should",
       "depends_on": [
@@ -335,8 +335,12 @@
       ],
       "tests": [],
       "acceptance": [
-        "La complicación muestra el valor numérico y arco de progreso del CCI en tiempo real.",
-        "El Tile/Widget muestra la tarea recomendada actual y un botón directo para arrancar el temporizador."
+        "Desde el selector de una esfera compatible se pueden añadir por separado «CCI de Cadence» y «Tiempo de estudio». CCI publica el mismo entero de 0 a 100 que la app, con texto y rango para que la esfera dibuje el arco donde admita `RANGED_VALUE`, y texto en ranuras `SHORT_TEXT`. Identifica el simulador mediante la descripción accesible. Si falta un CCI válido, usar el estado sin datos de Wear OS. Tocar cualquiera de las complicaciones abre Cadence sin iniciar un bloque.",
+        "«Tiempo de estudio» muestra el tiempo restante del bloque activo con texto relativo a su fin, limitado a cero al alcanzar la duración prevista. Durante la guía de respiración se muestra «Pausa» y, al retomarse el estudio, el fin incorpora el tiempo de la guía igual que el temporizador de la app. Las pausas de recuperación de 15 minutos, los bloques finalizados y la ausencia de bloque presentan el estado sin datos. Llegar a cero conserva el flujo existente de finalización manual.",
+        "Desde el selector de Tiles se puede añadir «Cadence». Con plan apto, el Tile muestra el título y los minutos de la primera tarea no aplazada y «Iniciar» abre el bloque activo con un toque. Si ya hay un bloque activo, «Ver bloque» abre esa sesión. Si hay una pausa de recuperación, un bloque pendiente de envío, rechazado o confirmado sin cerrar, falta de cuenta o datos, recuperación recomendada o falta de tareas aptas, el Tile muestra el estado correspondiente y «Abrir Cadence» lleva a la app sin iniciar nada.",
+        "Al pulsar «Iniciar», validar el UID de la acción, la identidad de la tarea que se mostró y su aptitud en el plan local vigente. Si cambia el orden y esa misma tarea sigue disponible y no aplazada, iniciar esa tarea con la duración del plan vigente. Si cambia la cuenta, falta un plan válido, la tarea desaparece, queda aplazada, se recomienda recuperación o sigue vigente la pausa de recuperación o ya hay un bloque sin cerrar, abrir la vista vigente sin crear otra sesión. Cada acción de inicio solo puede consumirse una vez. Repetir el toque sobre esa acción, recrear la actividad o abrir Cadence desde el lanzador no crea otro bloque, incluso si el primero ya se cerró. Un fallo de guardado deja la sesión sin arrancar y muestra el error en la app.",
+        "Enviar solicitudes de refresco cuando cambien los datos que la superficie muestra, agrupando los cambios de valor y fuente del CCI en un máximo de una solicitud cada cinco minutos y conservando el último cambio pendiente. Los cambios de cuenta y la caducidad invalidan el contenido y solicitan actualizarlo sin esperar ese intervalo. El sistema decide cuándo renderiza el nuevo dato. El contador usa texto temporal de Wear OS en lugar de solicitudes por segundo. Tras cerrar sesión o cambiar de cuenta, las siguientes respuestas y acciones usan únicamente el estado de la cuenta vigente. Solicitar el refresco al cambiar de cuenta y al caducar datos reales, y limitar la validez de los datos del CCI real a su caducidad. Usar muestras ficticias en la previsualización del selector. Consultar una superficie no arranca sensores ni configura nuevas fuentes de datos.",
+        "Verificar con pruebas Kotlin y un reloj controlado el CCI a 0 y 100, la selección de tarea y su revalidación, el cambio de cuenta, la caché offline, la caducidad de los datos reales, la pausa guiada, el cero del temporizador y el doble toque. En AVD Wear OS API 35 añadir ambas complicaciones y el Tile desde sus selectores, comprobar el rango en una esfera compatible, cambiar un preset del simulador, iniciar desde el Tile, comprobar el temporizador en la esfera y volver al bloque. Registrar la comprobación física por separado."
       ],
       "scope": [
         "apps/wear/**"
