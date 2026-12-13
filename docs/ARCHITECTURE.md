@@ -150,3 +150,19 @@ Integrar Google Health API para importar pulso, HRV, sueño y actividad sincroni
 - **edge_cases:** ventana de calibración y proxy de movimiento propuestos
 - **ui_states:** ajuste de fuente y estado de sincronización
 
+<!-- harness:CAD-006 -->
+## CAD-006 · Interfaz principal de smartwatch (One-Action-at-a-Time)
+
+Diseñar las pantallas circulares/rectangulares de alto contraste: anillo de capacidad cognitiva, tarjeta de bloque activo y acciones rápidas sin listas largas
+
+### Scope aprobado
+
+  - `apps/wear/**`
+
+### Contexto técnico
+
+- **data_model:** ¿Dónde se decide el bloque recomendado?
+- **external_contracts:** ¿Qué cambia en la comunicación con la PWA?
+- **edge_cases:** alternativa de carga inferior
+- **ui_states:** anillo y pausa de 15 minutos
+

@@ -271,7 +271,10 @@
       "scope": [
         "apps/wear/**"
       ],
-      "spec_approved": false
+      "spec_approved": true,
+      "answers_hash": "sha256:c28f54736b15fe8c65150f7a851cd2eea69dd9f688e36d69c6d3d3f739a1491c",
+      "approved_by": "pepe",
+      "approved_at": "2026-12-13T11:50:05.023Z"
     },
     {
       "id": "CAD-007",

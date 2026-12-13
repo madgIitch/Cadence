@@ -112,3 +112,16 @@ Decisiones registradas:
 - **tests:** contrato emulado y smoke físico
 
 Consecuencia: futuras features deben respetar este contrato salvo nuevo ADR.
+
+<!-- harness:CAD-006 -->
+## 2026-12-13 · CAD-006 aprobado
+
+Contexto: se aprobó el spec `CAD-006` (Interfaz principal de smartwatch (One-Action-at-a-Time)).
+
+Decisiones registradas:
+
+- **auth_secrets:** ¿Cambia el acceso a la cuenta?
+- **rollback_compat:** ¿Se requiere migrar datos?
+- **tests:** ¿Cómo verificamos la interfaz?
+
+Consecuencia: futuras features deben respetar este contrato salvo nuevo ADR.
