@@ -1,6 +1,6 @@
 # Sesión actual
 
-Feature: **CAD-006 · ui-reloj-foco-unico** — estado: `review_pending`.
+Feature: **CAD-006 · ui-reloj-foco-unico** — estado: `done`.
 
 - agente: sesión
 - rama: `main`
@@ -8,7 +8,7 @@ Feature: **CAD-006 · ui-reloj-foco-unico** — estado: `review_pending`.
 
 ## Siguiente acción
 
-- Revisar el diff del commit `feat(ui-reloj-foco-unico)` y cerrar con `node .harness/spec.mjs done CAD-006` (o `git revert` para descartarlo).
+- Preparar la entrevista de CAD-007 · sesión háptica y detección de bloqueo.
 
 ## Último resultado
 
