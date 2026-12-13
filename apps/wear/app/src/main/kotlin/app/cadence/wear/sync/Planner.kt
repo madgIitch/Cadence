@@ -35,11 +35,7 @@ fun computePlan(
     }
     val cci = (components.sumOf { (score, weight) -> score * weight } / components.sumOf { it.second })
         .roundToInt().coerceIn(0, 100)
-    val energy = when {
-        cci >= 70 -> Energy.PEAK
-        cci >= 40 -> Energy.MAINTENANCE
-        else -> Energy.RECOVERY
-    }
+    val energy = energyFor(cci)
 
     val blocks = tasks.filter { it.status == TaskStatus.TODO || it.status == TaskStatus.IN_PROGRESS }
         .map { task ->
@@ -76,3 +72,9 @@ fun computePlan(
 }
 
 private data class ScoredBlock(val block: PlannedBlock, val urgency: Double, val priority: Double)
+
+internal fun energyFor(cci: Int): Energy = when {
+    cci >= 70 -> Energy.PEAK
+    cci >= 40 -> Energy.MAINTENANCE
+    else -> Energy.RECOVERY
+}

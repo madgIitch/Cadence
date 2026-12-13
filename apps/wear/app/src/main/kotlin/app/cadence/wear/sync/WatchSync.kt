@@ -72,6 +72,10 @@ internal data class CachedWatch(
 
 internal class WatchSync(context: Context, private val auth: FirebaseAuth, private val store: FirebaseFirestore) {
     private val cache = context.getSharedPreferences("cadence-watch-${BuildConfig.FIREBASE_PROJECT_ID}", Context.MODE_PRIVATE)
+    private val pauses = context.getSharedPreferences("cadence-pauses-${BuildConfig.FIREBASE_PROJECT_ID}", Context.MODE_PRIVATE)
+    var pauseEnd by mutableStateOf<Long?>(null)
+        private set
+
     private val json = Json { ignoreUnknownKeys = true }
     private var listeners = emptyList<ListenerRegistration>()
     private var generation = 0
@@ -137,6 +141,9 @@ internal class WatchSync(context: Context, private val auth: FirebaseAuth, priva
         cached = next?.let { cache.getString(it, null) }?.let {
             runCatching { json.decodeFromString<CachedWatch>(it) }.getOrNull()
         } ?: CachedWatch()
+        pauseEnd = next?.let { pauses.getLong(it, 0L) }?.takeIf {
+            cached.block == null && it > System.currentTimeMillis()
+        }
         if (next == null) return
 
         val activeGeneration = generation
@@ -253,8 +260,26 @@ internal class WatchSync(context: Context, private val auth: FirebaseAuth, priva
         return true
     }
 
+    fun startPause() {
+        if (pauseEnd != null || cached.block != null) return
+        setPause(System.currentTimeMillis() + PAUSE_SECONDS * 1000)
+    }
+
+    fun finishPause(expectedEnd: Long) {
+        if (pauseEnd == expectedEnd) setPause(null)
+    }
+
+    private fun setPause(end: Long?) {
+        val owner = uid ?: return
+        if (auth.currentUser?.uid != owner) return
+        val edit = pauses.edit()
+        if (end == null) edit.remove(owner) else edit.putLong(owner, end)
+        localError = !edit.commit()
+        if (!localError || end == null) pauseEnd = end
+    }
+
     fun start(task: PlannedBlock) {
-        if (cached.block != null || task.deferred) return
+        if (pauseEnd != null || cached.block != null || task.deferred) return
         val session = StudySession(
             id = UUID.randomUUID().toString(),
             taskId = task.task.id,
